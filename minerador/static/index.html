@@ -229,6 +229,7 @@
   /* Task 3: CSS animation classes */
   .mcard { transition: opacity .3s, transform .3s; }
   .mcard.paused { animation-play-state: paused; }
+  .mcard.paused .sparkSvg, .mcard.paused .dayStrip { animation-play-state: paused; }
   .sparkSvg { animation: spark-fade 1s ease-out; }
   .dayStrip { animation: day-appear .5s ease-out; }
   @keyframes spark-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -1004,7 +1005,7 @@ function sparkSvg(id) {                // hashrate da máquina no período do gr
   };
   val.forEach((v, k) => { if (v == null) flush(); else seg.push([(k + .5) * step, v]); });
   flush();
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="--c:${SPARK[i % SPARK.length]}" role="img" aria-label="Hashrate de ${esc(s.name)} no período (${RANGE_TXT[hist.range]})"><line class="b" x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}"/><path class="a" d="${area}"/><path class="l" d="${line}"/></svg>`;
+  return `<svg class="spark sparkSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="--c:${SPARK[i % SPARK.length]}" role="img" aria-label="Hashrate de ${esc(s.name)} no período (${RANGE_TXT[hist.range]})"><line class="b" x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}"/><path class="a" d="${area}"/><path class="l" d="${line}"/></svg>`;
 }
 
 function dayStrip(m) {                 // últimas 24 h por hora do relógio, comparadas ao normal da máquina
@@ -1023,7 +1024,7 @@ function dayStrip(m) {                 // últimas 24 h por hora do relógio, co
     const h = new Date((start + k * 3600) * 1000).getHours();
     return `<i class="${c}" title="${h}h: ${v == null ? "sem leitura" : hrText(v)}"></i>`;
   }).join("");
-  return `<div class="day" role="img" aria-label="Últimas 24 horas: ${n.ok} h normal, ${n.low} h fraca, ${n.off} h parada ou sem leitura">${cells}</div>
+  return `<div class="day dayStrip" role="img" aria-label="Últimas 24 horas: ${n.ok} h normal, ${n.low} h fraca, ${n.off} h parada ou sem leitura">${cells}</div>
     <div class="day-k" aria-hidden="true"><span>24 h</span><span>agora</span></div>`;
 }
 const bestShare = b => b ? `<dt>Recorde de share</dt><dd>${compact(b.value)} <small>em ${new Date(b.ts * 1000).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small></dd>` : "";
