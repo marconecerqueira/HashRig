@@ -70,10 +70,7 @@
   @media (max-width: 560px) { .brand-stage { width: 84px; height: 84px; } }
   h1.brand { position: relative; z-index: 1; margin: 0; line-height: 0; }
   h1.brand svg { display: block; width: 100%; height: auto; }
-  .fan-blades { transform-box: fill-box; transform-origin: center; animation: asic-fan-spin 4s linear infinite; animation-play-state: paused; }
-  .rack:has(.live:not(.stale)) .fan-blades { animation-play-state: running; }
-  .brand-stage.paused .fan-blades { animation-play-state: paused; }
-  @keyframes asic-fan-spin { to { transform: rotate(360deg); } }
+  /* ícone da mineradora: mineradora.png (arquivo real, a ser colocado em minerador/static/). */
   html.leve .brand-stage * { animation: none !important; }
   @media (prefers-reduced-motion: reduce) { .brand-stage * { animation: none !important; } }
   .live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--silk-2); margin-top: 4px; }
@@ -1049,44 +1046,10 @@
       <div>
         <div class="brand-stage" id="brand-stage">
           <h1 id="titulo" class="brand">
-        <svg class="asic-logo" viewBox="0 0 200 200" role="img" aria-label="Painel de Controle" width="200" height="200" fill="none">
-          <defs>
-            <linearGradient id="asicBody" x1="24" y1="28" x2="176" y2="172" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#2b333e"/><stop offset=".4" stop-color="#1a1f27"/><stop offset="1" stop-color="#0c1015"/>
-            </linearGradient>
-            <linearGradient id="fanRing" x1="30" y1="30" x2="170" y2="170" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#9b5de5"/><stop offset=".33" stop-color="#f15bb5"/><stop offset=".66" stop-color="#f7931a"/><stop offset="1" stop-color="#fee440"/>
-            </linearGradient>
-            <filter id="ringGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/>
-            </filter>
-          </defs>
-          <circle cx="100" cy="100" r="90" fill="rgba(0,0,0,.12)"/>
-          <rect x="24" y="28" width="152" height="144" rx="16" fill="url(#asicBody)" stroke="#4a5664" stroke-width="1.2"/>
-          <g stroke="#5b6775" stroke-width=".6" opacity=".35" stroke-linecap="round">
-            <line x1="36" y1="60" x2="164" y2="60"/><line x1="36" y1="96" x2="164" y2="96"/><line x1="36" y1="132" x2="164" y2="132"/>
-          </g>
-          <circle cx="46" cy="54" r="4" fill="#3ee07a"/>
-          <circle cx="46" cy="54" r="6" fill="none" stroke="#3ee07a" stroke-width="1.5" opacity=".55"/>
-          <circle cx="100" cy="104" r="46" fill="none" stroke="#6c7580" stroke-width="2"/>
-          <circle cx="100" cy="104" r="40" fill="none" stroke="url(#fanRing)" stroke-width="14" stroke-linecap="round" filter="url(#ringGlow)"/>
-          <circle cx="100" cy="104" r="34" fill="none" stroke="#4a5664" stroke-width="1.5"/>
-          <g class="fan-blades">
-            <path d="M100 104 Q 100 64 126 96 Q 100 64 100 66 Z" fill="rgba(155,93,229,.55)" stroke="rgba(155,93,229,.7)" stroke-width="1"/>
-            <path d="M100 104 Q 142 104 104 126 Q 64 104 100 104 Z" fill="rgba(241,91,181,.55)" stroke="rgba(241,91,181,.7)" stroke-width="1"/>
-            <path d="M100 104 Q 136 144 74 104 Q 100 144 100 104 Z" fill="rgba(247,147,26,.55)" stroke="rgba(247,147,26,.7)" stroke-width="1"/>
-            <path d="M100 104 Q 58 104 96 74 Q 136 104 100 104 Z" fill="rgba(254,228,64,.55)" stroke="rgba(254,228,64,.7)" stroke-width="1"/>
-          </g>
-          <circle cx="100" cy="104" r="5" fill="#1b222a" stroke="#6c7580" stroke-width="1"/>
-          <circle cx="100" cy="104" r="2.5" fill="#b9c1cb"/>
-          <g stroke="#3f4a57" stroke-width="1">
-            <rect x="72" y="46" width="14" height="4" rx="2"/><rect x="72" y="56" width="14" height="4" rx="2"/>
-            <rect x="72" y="140" width="14" height="4" rx="2"/><rect x="72" y="150" width="14" height="4" rx="2"/>
-            <rect x="114" y="46" width="14" height="4" rx="2"/><rect x="114" y="56" width="14" height="4" rx="2"/>
-            <rect x="114" y="140" width="14" height="4" rx="2"/><rect x="114" y="150" width="14" height="4" rx="2"/>
-          </g>
-          <text x="100" y="188" text-anchor="middle" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-size="15.5" font-weight="700" letter-spacing=".6" fill="#eef3f8">PAINEL DE CONTROLE</text>
-        </svg></h1>
+        <img id="asic-logo" src="/static/mineradora.png" alt="Painel de Controle"
+             width="100" height="100"
+             style="display:block;width:100px;height:100px;object-fit:contain;"/>
+      </h1>
         </div>
         <div class="live" id="updated" aria-live="polite"><i id="live-led"></i><span>Conectando…</span></div>
         <button class="leve-btn" id="leve-btn" type="button" aria-pressed="false" title="Desliga as animações para poupar memória e bateria; os dados continuam ao vivo">
