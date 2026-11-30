@@ -9,6 +9,7 @@ config.toml
 minerador.log
 *.log
 .DS_Store
+.craft-data/
 
 # app de barra de menu (gerado por macos/build.sh)
 macos/build/
