@@ -229,6 +229,13 @@
   /* Task 3: CSS animation classes - only on Bitaxe and S19 cards */
   .mcard { transition: opacity .3s, transform .3s; }
   .mcard.paused { animation-play-state: paused; }
+  /* movimento dos desenhos (gráfico e faixa de 24 h); desligado no modo leve e sem movimento */
+  .sparkSvg { animation: spark-fade 1s ease-out; }
+  @keyframes spark-fade { from { opacity: 0; } to { opacity: 1; } }
+  .dayStrip { animation: day-appear .5s ease-out; }
+  @keyframes day-appear { from { opacity: 0; } to { opacity: 1; } }
+  html.leve .mcard, html.leve .sparkSvg, html.leve .dayStrip { animation: none; transition: none; }
+  @media (prefers-reduced-motion: reduce) { .sparkSvg, .dayStrip { animation: none; } }
   .mcard.paused .sparkSvg, .mcard.paused .dayStrip, .mcard.paused .eq-bars { animation-play-state: paused; }
 
   /* Cyberpunk Bitaxe/S19 card */
@@ -308,6 +315,177 @@
     .mcard.bitaxe-s19 .sparkSvg,
     .mcard.bitaxe-s19 .dayStrip,
     .mcard.bitaxe-s19 .eq-bars { animation: none; transition: none; opacity: 0; }
+  }
+
+  /* ---------------- cartão de máquina no estilo do visor do NERDQaxe
+     mesmo desenho da tela do NERDQaxe (status, nome grande, gráfico, hashrate
+     gigante, barra e blocos laterais: ventoinha, temperatura, ASIC), com as
+     cores do painel. Hashrate sempre pela pool; os blocos locais mostram "—"
+     quando a máquina não responde direto. */
+  .mcard.nq2 { --nq-teal: #12a594; --nq-hi: var(--good-text); --nq-tile: color-mix(in srgb, var(--surface) 62%, transparent);
+    position: relative; isolation: isolate; overflow: hidden; padding: 16px 18px 14px;
+    background: color-mix(in srgb, var(--surface) 90%, transparent); }   /* mais opaco: o desenho do fundo não atravessa o visor */
+  @media (prefers-color-scheme: dark) { .mcard.nq2 { --nq-teal: #2bd4c0; --nq-hi: var(--led-good); } }
+  .grid > .mcard.nq2 { flex: 1 1 100%; }   /* o visor precisa da largura toda, como na tela da máquina */
+  .mcard.nq2::before {          /* grade discreta do visor, atrás do conteúdo */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(var(--hair) 1px, transparent 1px), linear-gradient(90deg, var(--hair) 1px, transparent 1px);
+    background-size: 30px 30px; opacity: .45;
+    -webkit-mask-image: radial-gradient(115% 90% at 30% 0%, #000 25%, transparent 85%);
+    mask-image: radial-gradient(115% 90% at 30% 0%, #000 25%, transparent 85%);
+  }
+  .mcard.nq2::after {           /* brilho verde no canto, na cor do projeto */
+    content: ""; position: absolute; z-index: 0; top: -150px; left: -110px; width: 460px; height: 460px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, color-mix(in srgb, var(--nq-teal) 16%, transparent), transparent 68%);
+  }
+  .mcard.nq2 > * { position: relative; z-index: 1; }
+
+  /* topo: status + worker (e o controle remoto, quando existe) */
+  .nq2-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .nq2-top-right { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .nq2-live { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--cond);
+    letter-spacing: .12em; text-transform: uppercase; color: var(--nq-hi); }
+  .nq2-live i { width: 9px; height: 9px; border-radius: 50%; background: var(--led-good); box-shadow: 0 0 8px var(--led-good); }
+  .nq2-live.warn { color: var(--gold-text); }
+  .nq2-live.warn i { background: var(--led-warn); box-shadow: 0 0 8px var(--led-warn); }
+  .nq2-live.bad { color: var(--critical); }
+  .nq2-live.bad i { background: var(--led-bad); box-shadow: 0 0 8px var(--led-bad); }
+  .nq2-sig { display: inline-flex; align-items: center; gap: 9px; padding: 6px 12px; border-radius: 10px;
+    background: var(--nq-tile); box-shadow: inset 0 0 0 1px var(--hair); min-width: 0;
+    font: 600 15px var(--cond); letter-spacing: .02em; color: var(--ink); }
+  .nq2-sig span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nq2-sig svg { width: 26px; height: 16px; color: var(--nq-hi); flex: none; }
+
+  /* nome gigante */
+  .nq2-name { margin: 2px 0 0; font: 700 clamp(32px, 4.6vw, 58px)/1 var(--cond); letter-spacing: .005em;
+    background: linear-gradient(96deg, var(--ink) 16%, var(--nq-hi) 58%, var(--nq-teal) 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--nq-teal) 26%, transparent));
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nq2-sub { margin-top: 2px; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* corpo: coluna principal + ventoinha/temperatura + ASIC */
+  .nq2-grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px 280px; gap: 14px; margin-top: 8px; align-items: stretch; min-height: 420px; }
+  .nq2-main { min-width: 0; display: flex; flex-direction: column; }
+
+  .nq2-mid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 4px; flex: 1 1 auto; }
+  .nq2-tags { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
+  .nq2-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9px;
+    font: 600 14px var(--cond); letter-spacing: .02em; color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, var(--hair)); }
+  .nq2-chip svg { width: 12px; height: 12px; color: var(--accent); }
+  .nq2-bd { display: inline-flex; align-items: center; gap: 9px; padding: 5px 12px 5px 6px; border-radius: 9px;
+    background: color-mix(in srgb, var(--good) 9%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--good) 34%, var(--hair)); }
+  .nq2-bd b { padding: 3px 8px; border-radius: 6px; font: 700 11px var(--cond); letter-spacing: .1em; color: #fff; background: var(--good); }
+  .nq2-bd span { font: 700 19px/1 var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .nq2-uptime { font: 600 12.5px var(--cond); letter-spacing: .04em; color: var(--muted); }
+  .nq2-uptime b { color: var(--nq-hi); font-weight: 600; }
+
+  /* gráfico */
+  .nq2-chart { min-width: 0; display: flex; flex-direction: column; border-radius: 11px; padding: 7px 10px 5px; overflow: hidden;
+    background: color-mix(in srgb, var(--surface) 45%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nq-teal) 30%, var(--hair)); }
+  .nq2-chart-top { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font: 600 10px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .nq2-ok { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 6px;
+    background: color-mix(in srgb, var(--nq-teal) 18%, transparent); color: var(--ink);
+    font: 600 11px var(--cond); letter-spacing: .02em; text-transform: none; }
+  .nq2-chart .spark { display: block; width: 100%; flex: 1 1 auto; height: 96px; min-height: 86px; margin-top: 2px; overflow: visible; }
+  .nq2-chart .spark .l { stroke: var(--nq-teal); }   /* a cor da máquina não manda aqui: o visor usa o teal do painel */
+  .nq2-chart .spark .a { fill: var(--nq-teal); opacity: .18; }
+  .nq2-chart .spark .b { display: none; }
+
+  /* hashrate gigante, colado no pé da coluna como na foto */
+  .nq2-hash { display: flex; align-items: baseline; gap: 8px; margin-top: auto; padding-top: 12px; color: var(--ink);
+    text-shadow: 0 0 22px color-mix(in srgb, var(--nq-teal) 30%, transparent); }
+  .nq2-hash b { font: 700 clamp(40px, 6vw, 76px)/.86 var(--cond); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .nq2-hash small { font: 600 clamp(15px, 2vw, 24px) var(--cond); color: var(--ink-2); letter-spacing: .02em; }
+  .nq2-hash .pulse { width: 86px; height: 24px; margin-left: 4px; }
+
+  .nq2-bar { position: relative; height: 9px; border-radius: 999px; background: var(--track); margin-top: 10px; overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--hair); }
+  .nq2-bar span { display: block; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--nq-hi), var(--nq-teal) 62%, var(--accent)); transition: width .6s ease; }
+  .nq2-bar span.low { background: linear-gradient(90deg, var(--warning), var(--serious)); }
+  .nq2-foot { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 7px;
+    font: 600 11.5px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .nq2-foot b { color: var(--ink-2); font-weight: 600; }
+  .nq2-foot .dot { opacity: .5; }
+
+  /* blocos laterais */
+  .nq2-side { display: grid; gap: 12px; grid-template-rows: auto 1fr; min-width: 0; }
+  .nq2-tile { border-radius: 13px; padding: 11px 12px; background: var(--nq-tile);
+    box-shadow: inset 0 0 0 1px var(--hair); min-width: 0; }
+  .nq2-tile.empty { opacity: .55; padding: 11px 12px; text-align: left; }   /* a regra geral de .empty dá 40px de padding */
+  .nq2-tile.asic { display: flex; flex-direction: column; min-height: 380px; }
+  .nq2-tile.fan { aspect-ratio: 1; align-self: start; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* ventoinha girando */
+  .nq2-fanring { position: relative; width: min(118px, 70%); aspect-ratio: 1; margin: 0 auto; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle, color-mix(in srgb, var(--nq-teal) 16%, transparent) 40%, transparent 74%);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--nq-teal) 72%, transparent), 0 0 22px color-mix(in srgb, var(--nq-teal) 34%, transparent); }
+  .nq2-fanring svg { width: 86%; height: 86%; color: var(--nq-teal);
+    animation: nq2-spin 3.4s linear infinite; }   /* só transform: o brilho fica no anel, que não gira */
+  @keyframes nq2-spin { to { transform: rotate(360deg); } }
+  .nq2-fanv { margin-top: 8px; text-align: center; font: 700 22px/1.1 var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .nq2-fanv small { display: block; margin-top: 1px; font: 600 12px var(--cond); letter-spacing: .16em; color: var(--muted); }
+
+  /* temperatura + tanque */
+  .nq2-temp { display: flex; flex-direction: column; padding-bottom: 9px; }
+  .nq2-tempv { font: 700 30px/1 var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .nq2-liq { position: relative; flex: 1 1 auto; min-height: 56px; margin-top: 8px; border-radius: 8px; overflow: hidden;
+    background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 0 0 0 1px var(--hair); }
+  .nq2-liq .body { position: absolute; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--nq-teal) 62%, transparent), color-mix(in srgb, var(--accent) 58%, transparent));
+    transition: height .6s ease; }
+  .nq2-liq svg.wave { position: absolute; left: 0; right: 0; width: 100%; height: 20px; color: var(--nq-teal); }
+  .nq2-liq .bub { position: absolute; border-radius: 50%; background: rgba(255,255,255,.55); }
+  .nq2-tilesub { margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+
+  /* ASIC */
+  .nq2-asicname { font: 700 22px/1.1 var(--cond); color: var(--ink); letter-spacing: .01em; }
+  .nq2-rows { display: grid; gap: 7px; margin-top: 12px; }
+  .nq2-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+  .nq2-row b { font: 600 15.5px var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: .01em; text-align: right; }
+  .nq2-row.hi b { color: var(--nq-hi); }
+  .nq2-row .k2 { display: inline-flex; align-items: center; gap: 5px; }
+  .nq2-zap { width: 12px; height: 12px; color: var(--warning); flex: none; }
+  .nq2-chips-k { margin-top: auto; padding-top: 14px; font: 600 10px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .nq2-chips { display: flex; align-items: flex-end; gap: 7px; height: 52px; margin-top: 6px; }
+  .nq2-chips i { flex: 1; height: var(--h); border-radius: 5px 5px 3px 3px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--led-good) 85%, var(--good)), var(--good));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--good) 30%, transparent); }
+  .nq2-chips i.warn { background: linear-gradient(180deg, var(--warning), color-mix(in srgb, var(--serious) 80%, var(--warning)));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--warning) 30%, transparent); }
+  .nq2-chips i.off { background: var(--track); box-shadow: none; }
+
+  /* movimento pode ser desligado: modo leve, sem movimento, fora da tela */
+  html.leve .nq2-fanring svg { animation: none; }
+  html.leve .nq2-bar span, html.leve .nq2-liq .body { transition: none; }
+  .mcard.paused .nq2-fanring svg { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .nq2-fanring svg { animation: none; }
+    .nq2-bar span, .nq2-liq .body { transition: none; }
+  }
+
+  @media (max-width: 1020px) {
+    /* mantém a disposição da foto: ventoinha em cima, temperatura embaixo, ASIC ao lado */
+    .nq2-grid { grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); min-height: 0; }
+    .nq2-main { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .nq2-grid { grid-template-columns: minmax(118px, 150px) minmax(0, 1fr); gap: 10px; }
+    .nq2-name { font-size: 26px; }
+    .nq2-hash b { font-size: 42px; }
+    .nq2-mid { grid-template-columns: minmax(0, 1fr); }
+    .nq2-tags { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .nq2-asicname { font-size: 18px; }
+    .nq2-row b { font-size: 13.5px; }
+    .nq2-chart .spark { min-height: 80px; }
   }
 
   .mup { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; padding: 9px 12px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-2); font-size: 14px; }
@@ -1070,10 +1248,11 @@ function sparkSvg(id) {                // hashrate da máquina no período do gr
   let line = "", area = "", seg = [];
   const flush = () => {                // cada trecho sem buraco vira uma linha com área por baixo
     if (!seg.length) return;
-    if (seg.length === 1) seg = [[seg[0][0] - step / 2, seg[0][1]], [seg[0][0] + step / 2, seg[0][1]]];   // ponto isolado vira um tracinho
+    const single = seg.length === 1;
+    if (single) seg = [[seg[0][0] - step / 2, seg[0][1]], [seg[0][0] + step / 2, seg[0][1]]];   // ponto isolado vira um tracinho
     const pts = seg.map(([x, v]) => `${x.toFixed(1)},${Y(v)}`).join("L");
     line += `M${pts}`;
-    area += `M${seg[0][0].toFixed(1)},${H}L${pts}L${seg[seg.length - 1][0].toFixed(1)},${H}Z`;
+    if (!single) area += `M${seg[0][0].toFixed(1)},${H}L${pts}L${seg[seg.length - 1][0].toFixed(1)},${H}Z`;   // sem área: não vira uma barra alta
     seg = [];
   };
   val.forEach((v, k) => { if (v == null) flush(); else seg.push([(k + .5) * step, v]); });
@@ -1105,7 +1284,134 @@ const bestShare = b => b ? `<dt>Recorde de share</dt><dd>${compact(b.value)} <sm
 const stale = t => t && Date.now() / 1000 - t > 300 ? " stale" : "";   // dado com mais de 5 min
 const stampOf = t => `<div class="stamp${stale(t)}"${stale(t) ? ` title="Sem dado novo há mais de 5 minutos"` : ""}>Leitura ${ago(t)}</div>`;
 
+const NQ2_FAN = '<svg class="fan" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor">' +   // ventoinha: 6 pás curvas + cubo
+  [0, 60, 120, 180, 240, 300].map(a => '<path transform="rotate(' + a + ' 32 32)" d="' + (() => {
+    const r0 = 8, r1 = 25, w0 = 16, w1 = 10, sw = 18;
+    const pt = (r, deg) => { const t = deg * Math.PI / 180; return (32 + r * Math.sin(t)).toFixed(2) + " " + (32 - r * Math.cos(t)).toFixed(2); };
+    const il = pt(r0, -w0), ol = pt(r1, sw - w1), or = pt(r1, sw + w1), ir = pt(r0, w0);
+    const c1 = pt(r0 + (r1 - r0) * 0.40, -w0 * 0.80), c2 = pt(r1 * 0.96, sw - w1 - 15), c3 = pt(r1 * 0.96, sw + w1 + 15), c4 = pt(r0 + (r1 - r0) * 0.40, w0 * 0.92);
+    return "M" + il + " C" + c1 + " " + c2 + " " + ol + " A" + r1 + " " + r1 + " 0 0 1 " + or + " C" + c3 + " " + c4 + " " + ir + " Z";
+  })() + '"/>').join("") +
+  '</g><circle cx="32" cy="32" r="6" fill="currentColor" opacity=".35"/><circle cx="32" cy="32" r="4" fill="#f2fffd"/><circle cx="32" cy="32" r="1.2" fill="currentColor" opacity=".5"/></svg>';
+const NQ2_SIGNAL = '<svg viewBox="0 0 26 16" fill="currentColor" aria-hidden="true"><rect x="0" y="10" width="4" height="6" rx="1"/><rect x="6" y="7" width="4" height="9" rx="1"/><rect x="12" y="4" width="4" height="12" rx="1"/><rect x="18" y="1" width="4" height="15" rx="1"/></svg>';
+const NQ2_WAVE = '<svg class="wave" viewBox="0 0 128 22" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 12 Q 8 4 16 12 T 32 12 T 48 12 T 64 12 T 80 12 T 96 12 T 112 12 T 128 12 V22 H0 Z"/></svg>';
+
+function machineCard(m, t) {          // visor do NERDQaxe com as cores do painel: pool sempre, leitura local quando a máquina responde
+  const L = m.local, P = m.pool_worker;
+  const online = !!(L && L.online);
+  const ths = online ? L.hashrate_ths : P?.hashrate_ths;
+  const expected = m.limits?.expected_ths || L?.expected_ths || null;
+  const pct = ths != null && expected ? Math.min(100, ths / expected * 100) : null;
+  const [hv, hu] = hashrate(ths);
+  const best = compact(L?.best_diff ?? P?.best_diff);
+  const worker = m.worker || L?.pool_user || "—";
+  const liveLabel = { online: "Ao vivo", warning: "Atenção", offline: "Offline", sleeping: "Dormindo", idle: "Sem aluguel", unknown: "Aguardando" }[m.status] || "Ao vivo";
+  const liveCls = m.status === "offline" ? " bad" : m.status === "warning" ? " warn" : "";
+  const lastLabel = online && L?.uptime_s != null ? "Ligada há" : "Último share";
+  const lastTxt = online && L?.uptime_s != null ? duration(L.uptime_s) : P?.last_seen ? ago(P.last_seen) : "—";
+  const sub = [TYPE_LABEL[m.type], L?.model, m.coin === "BCH" ? "Bitcoin Cash" : "", P?.mode === "solo" ? "Solo" : P?.mode, L?.firmware]
+    .filter(Boolean).map(esc).join(" · ");
+  const reasons = m.reasons?.length && !["online", "idle", "sleeping"].includes(m.status)
+    ? `<ul class="reasons ${m.status === "offline" ? "offline" : ""}">${m.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : "";
+  const control = m.control ? `<button class="ctl-open" data-ctl="${esc(m.id)}" aria-label="Controle remoto de ${esc(m.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>Controle</button>` : "";
+  const chart = sparkSvg(m.id);
+  const rec = m.best_share ? compact(m.best_share.value) : "—";
+  const recDate = m.best_share ? new Date(m.best_share.ts * 1000).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+  const avg = m.finance?.avg_ths;
+  const [av, au] = hashrate(avg);
+  const power = online && L.power_w != null ? L.power_w : null;
+  const eff = power && ths ? power / ths : null;
+  const fanRpm = online && L.fan_rpm?.length ? Math.max(...L.fan_rpm) : null;
+  const fanPct = online && L.fan_pct != null ? Math.min(100, L.fan_pct) : null;
+  const temp = online && L.temp_max_c != null ? L.temp_max_c : null;
+  const tempMax = m.limits?.temp_max_c || 80;
+  const tempPct = temp != null ? Math.min(100, temp / tempMax * 100) : null;
+
+  const coinChip = m.coin === "BCH" ? "BCH" : "BTC";
+  const poolLabel = POOL_LABEL[m.pool] || m.pool || "—";
+
+  const fanTile = fanRpm != null
+    ? `<div class="nq2-tile fan">
+        <div class="nq2-fanring">${NQ2_FAN}</div>
+        <div class="nq2-fanv">${nf(fanRpm, 0)}<small>RPM</small></div>
+        ${fanPct != null ? `<div class="nq2-tilesub">${nf(fanPct, 0)}% da ventoinha</div>` : ""}
+      </div>`
+    : `<div class="nq2-tile fan empty">
+        <div class="nq2-fanring" style="box-shadow:inset 0 0 0 2px var(--hair)">${NQ2_FAN}</div>
+        <div class="nq2-fanv">—<small>RPM</small></div></div>`;
+
+  const tempTile = temp != null
+    ? `<div class="nq2-tile nq2-temp">
+        <div class="nq2-tempv">${nf(temp, 0)}°C</div>
+        <div class="nq2-liq"><div class="body" style="height:${tempPct}%"></div>${NQ2_WAVE.replace('class="wave"', `class="wave" style="bottom:${tempPct}%"`)}
+          <i class="bub" style="width:5px;height:5px;left:24%;top:58%"></i><i class="bub" style="width:4px;height:4px;left:62%;top:70%"></i><i class="bub" style="width:3px;height:3px;left:44%;top:78%"></i></div>
+        <div class="nq2-tilesub">VR ${L.temp_vr_c != null ? `${nf(L.temp_vr_c, 0)} °C` : "—"} · limite ${tempMax} °C</div>
+      </div>`
+    : `<div class="nq2-tile nq2-temp empty">
+        <div class="nq2-tempv">—</div>
+        <div class="nq2-liq"><div class="body" style="height:14%;opacity:.3"></div></div>
+        <div class="nq2-tilesub">sem leitura local</div></div>`;
+
+  const zap = '<svg class="nq2-zap" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M7.2 0 1 7.1h3.3L4.6 12 11 4.7H7.5z"/></svg>';
+  const row = (k, v, cls = "") => `<div class="nq2-row${cls}"><span>${k}</span><b>${v}</b></div>`;
+  const rows =
+    row("Frequência", online && L.frequency_mhz ? `${nf(L.frequency_mhz, 0)} MHz` : "—") +
+    row("Voltagem", online && L.core_voltage_mv ? `${nf(L.core_voltage_mv, 0)} mV` : "—") +
+    row(`<span class="k2">${zap}Potência</span>`, power != null ? `${nf(power, 0)} W` : "—", " hi") +
+    row("Eficiência", eff ? `${nf(eff, 1)} J/TH` : "—") +
+    row("Shares", online && L.accepted != null ? `${L.accepted.toLocaleString("pt-BR")} / ${L.rejected ?? 0} rej.` : "—");
+  const asicTile = `<div class="nq2-tile asic${online ? "" : " empty"}">
+      <div class="nq2-asicname">${esc(online && L.model ? L.model : "—")}</div>
+      <div class="nq2-rows">${rows}</div>
+      <div class="nq2-chips-k">Chips</div>
+      <div class="nq2-chips">${[74, 84, 62, 44].map((h, i) => `<i class="${online ? (i === 3 ? "warn" : "") : "off"}" style="--h:${h}%"></i>`).join("")}</div>
+    </div>`;
+
+  const chartBlock = chart ? `<div class="nq2-chart">
+      <div class="nq2-chart-top"><span>Hashrate · ${esc(hist ? RANGE_TXT[hist.range] : "")}</span><span class="nq2-ok">✓ ${hv} ${hu}</span></div>
+      ${chart}
+    </div>` : "";
+
+  const bar = pct != null ? `<div class="nq2-bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Hashrate: ${Math.round(pct)}% do esperado"><span class="${pct < 70 ? "low" : ""}" style="width:${pct}%"></span></div>` : "";
+  const foot = `<div class="nq2-foot">` +
+    (pct != null ? `<span><b>${nf(pct, 1)}%</b> do previsto${expected ? ` (${nf(expected, 0)} TH/s)` : ""}</span>` : "<span>sem meta de hashrate</span>") +
+    '<span class="dot">·</span>' +
+    `<span>${online ? "leitura local" : "dados da pool"}</span>` +
+    '<span class="dot">·</span>' +
+    `<span>média 24 h <b>${av} ${au}</b></span></div>`;
+
+  return `<article class="card mcard nq2" id="m-${esc(m.id)}" style="--t: ${t}" aria-label="${esc(m.name)}">
+    <div class="nq2-top">
+      <span class="nq2-live${liveCls}"><i aria-hidden="true"></i>${liveLabel}</span>
+      <span class="nq2-top-right">${control}<span class="nq2-sig">${NQ2_SIGNAL}<span>${esc(worker)}</span></span></span>
+    </div>
+    <h3 class="nq2-name">${esc(m.name)}</h3>
+    <div class="nq2-sub">${sub}</div>
+    ${reasons}
+    <div class="nq2-grid">
+      <div class="nq2-main">
+        <div class="nq2-mid">
+          <div class="nq2-tags">
+            <span class="nq2-chip">${coinChip} · ${esc(poolLabel)}</span>
+            <span class="nq2-bd"><b>BD</b><span>${best}</span></span>
+            <span class="nq2-uptime">${lastLabel} <b>${lastTxt}</b></span>
+            <span class="nq2-uptime">recorde <b>${rec}</b>${recDate ? ` · ${recDate}` : ""}</span>
+          </div>
+          ${chartBlock}
+        </div>
+        <div class="nq2-hash"><b>${hv}</b><small>${hu}</small>${pulse(ths)}</div>
+        ${bar}${foot}
+      </div>
+      <div class="nq2-side">${fanTile}${tempTile}</div>
+      ${asicTile}
+    </div>
+    ${m.finance ? financeBlock(m.finance, m.status) : ""}
+    ${m.local_at ? stampOf(m.local_at) : ""}
+  </article>`;
+}
+
 function minerCard(m, t) {
+  if (m.type !== "rental") return machineCard(m, t);   // aluguéis continuam no cartão antigo
   const L = m.local, P = m.pool_worker;
   const reasons = m.reasons.length && !["online", "idle", "sleeping"].includes(m.status)
     ? `<ul class="reasons ${m.status === "offline" ? "offline" : ""}">${m.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : "";
@@ -1598,6 +1904,7 @@ async function loadHistory() {
     if (chartRange === "24h") hist24 = hist;   // a faixa de 24 h dos cartões sempre usa as últimas 24 h
     else fetch("/api/history?range=24h", { cache: "no-store" }).then(x => x.ok ? x.json() : null).then(j => { if (j) hist24 = j; }).catch(() => {});
     drawChart();
+    refresh();                                 // redesenha os cartões: no primeiro carregamento eles nascem antes do histórico
   } catch (e) {
     document.getElementById("hb-num").textContent = "Sem histórico";
   }
