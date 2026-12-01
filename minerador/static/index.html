@@ -65,11 +65,12 @@
   .rack { --silk: var(--ink); --silk-2: var(--ink-2); background: var(--glass); color: var(--ink); border-radius: 12px; padding: 16px; box-shadow: inset 0 0 0 1px var(--glass-edge); }
   .rack-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   h1 { font: 700 26px/1.1 var(--cond); margin: 0; letter-spacing: .01em; }
-  /* logo ASIC minimalista, vetorial; só a pá de ventoinha anima, e apenas com o painel ao vivo. */
-  .brand-stage { position: relative; width: 104px; height: 104px; aspect-ratio: 1; margin: -6px 0 2px -4px; }
-  @media (max-width: 560px) { .brand-stage { width: 84px; height: 84px; } }
-  h1.brand { position: relative; z-index: 1; margin: 0; line-height: 0; }
-  h1.brand svg { display: block; width: 100%; height: auto; }
+  /* cabeçalho do topo: ícone da mineradora + título lado a lado */
+  .brand-stage { display: flex; align-items: center; gap: 12px; margin: -6px 0 2px -4px; }
+  .brand-row { display: flex; align-items: center; gap: 12px; }
+  .brand-title { font: 700 22px/1.2 var(--cond); margin: 0; letter-spacing: .01em; color: var(--ink); white-space: nowrap; }
+  .brand-title small { font-weight: 500; color: var(--ink-2); font-size: 0.82em; letter-spacing: normal; }
+  @media (max-width: 560px) { .brand-title { font-size: 19px; } }
   /* ícone da mineradora: mineradora.png (arquivo real, a ser colocado em minerador/static/). */
   html.leve .brand-stage * { animation: none !important; }
   @media (prefers-reduced-motion: reduce) { .brand-stage * { animation: none !important; } }
@@ -1045,11 +1046,12 @@
     <div class="rack-top">
       <div>
         <div class="brand-stage" id="brand-stage">
-          <h1 id="titulo" class="brand">
-        <img id="asic-logo" src="/static/mineradora.png" alt="Painel de Controle"
-             width="100" height="100"
-             style="display:block;width:100px;height:100px;object-fit:contain;"/>
-      </h1>
+          <div class="brand-row">
+            <img id="asic-logo" src="/static/mineradora.png" alt="Painel de Controle"
+                 width="100" height="100"
+                 style="display:block;width:100px;height:100px;object-fit:contain;"/>
+            <h1 id="titulo" class="brand-title">Painel de Controle</h1>
+          </div>
         </div>
         <div class="live" id="updated" aria-live="polite"><i id="live-led"></i><span>Conectando…</span></div>
         <button class="leve-btn" id="leve-btn" type="button" aria-pressed="false" title="Desliga as animações para poupar memória e bateria; os dados continuam ao vivo">
