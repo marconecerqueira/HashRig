@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia de ícones — Painel de Controle</title>
+<style>
+  :root{
+    --dark:#0F172A; --dark2:#0B1220; --light:#F8FAFC; --line:#1E293B;
+    --green:#22C55E; --green-dark:#15803D; --muted:#94A3B8; --text:#E2E8F0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:#0B1220;color:var(--text);padding:32px 20px 64px}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 28px}
+  .grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));max-width:1100px}
+  .card{background:#111C2E;border:1px solid var(--line);border-radius:18px;padding:22px}
+  .card h2{margin:0;font-size:16px}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+       color:#86EFAC;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);
+       padding:3px 8px;border-radius:999px;margin-bottom:10px}
+  .lead{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 18px}
+  .row{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+  .stage{display:flex;align-items:center;justify-content:center;border-radius:14px;padding:14px}
+  .stage.dark{background:#0F172A;border:1px solid #1E293B}
+  .stage.light{background:#F8FAFC;border:1px solid #E2E8F0}
+  .sizes{display:flex;align-items:flex-end;gap:14px}
+  .sizes figure{margin:0;text-align:center}
+  .sizes figcaption{font-size:10px;color:var(--muted);margin-top:4px}
+  .mask{border-radius:50%;overflow:hidden}
+  .note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:4px;line-height:1.5}
+  .bar{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
+  .dot{width:12px;height:12px;border-radius:4px;flex:none}
+</style>
+</head>
+<body>
+<h1>Dois ícones novos — qual combina mais?</h1>
+<p class="sub">Ambos usam a paleta atual do painel (verde Bitcoin + azul-escuro) e funcionam no claro e no escuro.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="iconeA" viewBox="0 0 512 512">
+    <defs>
+      <linearGradient id="aBg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#152238"/><stop offset="1" stop-color="#0B1220"/>
+      </linearGradient>
+      <linearGradient id="aBar3" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#15803D"/><stop offset="1" stop-color="#4ADE80"/>
+      </linearGradient>
+    </defs>
+    <rect width="512" height="512" rx="112" fill="url(#aBg)"/>
+    <rect x="128" y="392" width="256" height="22" rx="11" fill="#243449"/>
+    <rect x="140" y="252" width="72" height="128" rx="18" fill="#166534"/>
+    <rect x="220" y="196" width="72" height="184" rx="18" fill="#15803D"/>
+    <rect x="300" y="140" width="72" height="240" rx="18" fill="url(#aBar3)"/>
+  </symbol>
+
+  <symbol id="iconeB" viewBox="0 0 512 512">
+    <defs>
+      <linearGradient id="bBg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#14532D"/><stop offset=".55" stop-color="#15803D"/><stop offset="1" stop-color="#22C55E"/>
+      </linearGradient>
+    </defs>
+    <rect width="512" height="512" rx="112" fill="url(#bBg)"/>
+    <circle cx="256" cy="256" r="150" fill="none" stroke="#F8FAFC" stroke-width="28"/>
+    <g fill="#F8FAFC">
+      <rect x="240" y="112" width="32" height="112" rx="16"/>
+      <rect x="240" y="112" width="32" height="112" rx="16" transform="rotate(90 256 256)"/>
+      <rect x="240" y="112" width="32" height="112" rx="16" transform="rotate(180 256 256)"/>
+      <rect x="240" y="112" width="32" height="112" rx="16" transform="rotate(270 256 256)"/>
+    </g>
+    <circle cx="256" cy="256" r="44" fill="#F8FAFC"/>
+    <circle cx="256" cy="256" r="16" fill="#15803D"/>
+  </symbol>
+</svg>
+
+<div class="grid">
+
+  <section class="card">
+    <span class="tag">Conceito A</span>
+    <h2>Barras de hashrate</h2>
+    <p class="lead">Três barras subindo = desempenho dos mineradores. É o mesmo desenho que o painel usa para mostrar hashrate. Silhueta simples, lê bem em 16 px.</p>
+
+    <div class="row">
+      <div class="stage dark"><svg width="120" height="120"><use href="#iconeA"/></svg></div>
+      <div class="stage light"><svg width="120" height="120"><use href="#iconeA"/></svg></div>
+      <div class="stage dark mask"><svg width="96" height="96"><use href="#iconeA"/></svg></div>
+    </div>
+
+    <div class="sizes">
+      <figure><svg width="64" height="64"><use href="#iconeA"/></svg><figcaption>64</figcaption></figure>
+      <figure><svg width="32" height="32"><use href="#iconeA"/></svg><figcaption>32</figcaption></figure>
+      <figure><svg width="16" height="16"><use href="#iconeA"/></svg><figcaption>16</figcaption></figure>
+    </div>
+
+    <p class="note">Fundo escuro do painel, barras verdes em três tons. A barra mais alta tem gradiente claro para dar destaque.</p>
+  </section>
+
+  <section class="card">
+    <span class="tag">Conceito B</span>
+    <h2>Ventoinha de minerador</h2>
+    <p class="lead">A peça que define um ASIC: a ventoinha. Fundo verde sólido, desenho branco — mais “produto”, contrasta com o tema escuro do painel.</p>
+
+    <div class="row">
+      <div class="stage dark"><svg width="120" height="120"><use href="#iconeB"/></svg></div>
+      <div class="stage light"><svg width="120" height="120"><use href="#iconeB"/></svg></div>
+      <div class="stage dark mask"><svg width="96" height="96"><use href="#iconeB"/></svg></div>
+    </div>
+
+    <div class="sizes">
+      <figure><svg width="64" height="64"><use href="#iconeB"/></svg><figcaption>64</figcaption></figure>
+      <figure><svg width="32" height="32"><use href="#iconeB"/></svg><figcaption>32</figcaption></figure>
+      <figure><svg width="16" height="16"><use href="#iconeB"/></svg><figcaption>16</figcaption></figure>
+    </div>
+
+    <p class="note">Fundo verde com gradiente. O círculo vira a moldura da ventoinha; o miolo verde escuro evita que pareça um “sol”.</p>
+  </section>
+
+</div>
+
+<div class="bar" style="max-width:1100px;margin-top:26px">
+  <span class="dot" style="background:#22C55E"></span>
+  <span>Verde Bitcoin #22C55E · #15803D · fundo #0F172A — os mesmos tokens do DESIGN.md</span>
+</div>
+</body>
+</html>

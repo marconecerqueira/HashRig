@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Painel de Controle</title>
+<meta name="description" content="Painel local de monitoramento dos mineradores de Bitcoin: hashrate, temperatura, pools, blocos e resultado financeiro.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Painel">
-<meta name="theme-color" content="#e7ebe8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F1F5F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="/static/fonts/BarlowSemiCondensed-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="manifest" href="/static/manifest.webmanifest?v=20261124">
-<link rel="icon" href="/static/icon.svg?v=20261124" type="image/svg+xml">
-<link rel="icon" href="/static/favicon-32.png?v=20261124" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261124" sizes="180x180">
+<link rel="manifest" href="/static/manifest.webmanifest?v=20261204">
+<link rel="icon" href="/static/icon.svg?v=20261204" type="image/svg+xml">
+<link rel="icon" href="/static/favicon-32.png?v=20261204" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261204" sizes="180x180">
 <style>
   @font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(/static/fonts/Barlow-400.woff2) format("woff2"); }
   @font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url(/static/fonts/Barlow-500.woff2) format("woff2"); }
@@ -23,42 +24,52 @@
 
   /* Aço galvanizado em volta, placa de circuito no painel do rack. */
   :root {
-    --page: #e7ebe8; --surface: #f6f8f6; --ink: #13201a; --ink-2: #44534c; --muted: #6a7972;
-    --hair: #d0d8d3; --track: #e1e7e3; --ring: rgba(19,32,26,.12);
-    --silk: #e8f1ec; --silk-2: #a9c3b6;
-    --good: #0ca30c; --good-text: #006300; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
-    --led-good: #3ee07a; --led-warn: #ffc23d; --led-bad: #ff5a55;
-    --accent: #2a78d6; --loss-text: #b3261e; --gold-text: #8f6508;
+    --page: #F1F5F9; --surface: #FFFFFF; --ink: #0F172A; --ink-2: #334155; --muted: #52627A;
+    --hair: #CBD5E1; --track: #E2E8F0; --ring: rgba(15,23,42,.12);
+    --silk: #E2E8F0; --silk-2: #64748B;
+    --good: #15803D; --good-text: #15803D; --warning: #D97706; --serious: #EA580C; --critical: #B91C1C;
+    --led-good: #16A34A; --led-warn: #D97706; --led-bad: #DC2626;
+    --accent: #15803D; --loss-text: #B91C1C; --gold-text: #8A6A08;
     --text: "Barlow", -apple-system, "Segoe UI", system-ui, sans-serif;
     --cond: "Barlow Semi Condensed", "Barlow", -apple-system, system-ui, sans-serif;
     /* cartões de vidro: quase sem cor, o ₿ e o gráfico do fundo aparecem através deles */
-    --glass: color-mix(in srgb, var(--surface) 55%, transparent);
-    --glass-edge: color-mix(in srgb, #2bd4a0 26%, var(--hair));
-    --bg-art: linear-gradient(135deg, #0ca30c, #12a594);
+    --glass: color-mix(in srgb, var(--surface) 72%, transparent);
+    --glass-edge: color-mix(in srgb, #16A34A 20%, var(--hair));
+    --bg-art: linear-gradient(135deg, #16A34A, #0EA5E9);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --page: #0b1110; --surface: #121a17; --ink: #e4ebe7; --ink-2: #a6b4ad; --muted: #7a8a82;
-      --hair: #22302a; --track: #1d2924; --ring: rgba(228,235,231,.10);
-      --good-text: #0ca30c; --accent: #3987e5; --loss-text: #ff7b72; --gold-text: #e3b341;
+      --page: #0F172A; --surface: #1B2336; --ink: #F8FAFC; --ink-2: #CBD5E1; --muted: #94A3B8;
+      --hair: #2E3B52; --track: #272F42; --ring: rgba(248,250,252,.12);
+      --silk: #F8FAFC; --silk-2: #94A3B8;
+      --good: #22C55E; --good-text: #4ADE80; --warning: #FAB219; --serious: #FB923C; --critical: #DC2626;
+      --led-good: #22C55E; --led-warn: #FAB219; --led-bad: #EF4444;
+      --accent: #22C55E; --loss-text: #F87171; --gold-text: #FACC15;
     }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 var(--text); -webkit-font-smoothing: antialiased; }
+  /* Link "pular para o conteúdo" para navegação por teclado */
+  .skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; z-index: 9999; }
+  .skip-link:focus { position: static; width: auto; height: auto; padding: 8px 12px; background: var(--ink); color: var(--page); font-weight: 600; border-radius: 6px; z-index: 10000; }
   /* Fundo: ₿ em contorno, candles e linha de preço sobre papel milimetrado — uma cor só, bem apagada. */
   body::before {
     content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background: var(--bg-art); opacity: .16;
     -webkit-mask: url(/static/bg.svg) center / cover no-repeat; mask: url(/static/bg.svg) center / cover no-repeat;
   }
-  @media (prefers-color-scheme: dark) { body::before { background: linear-gradient(135deg, #3ee07a, #2bd4c0); opacity: .2; } }
+  @media (prefers-color-scheme: dark) { body::before { background: linear-gradient(135deg, #22C55E, #0EA5E9); opacity: .12; } }
   main { position: relative; z-index: 1; max-width: 1160px; margin: 0 auto; padding: 20px 16px 56px; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .muted { color: var(--muted); }
   .num, .v, td.num { font-variant-numeric: tabular-nums; }
+  /* Texto oculto visualmente, mas disponível para leitores de tela */
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
   /* ---------------- painel do rack (topo) */
   /* mesmo fundo dos outros cartões; os tons "silk" da antiga placa verde viram as cores de texto normais */
@@ -74,6 +85,8 @@
   /* ícone da mineradora: mineradora.png (arquivo real, a ser colocado em minerador/static/). */
   html.leve .brand-stage * { animation: none !important; }
   @media (prefers-reduced-motion: reduce) { .brand-stage * { animation: none !important; } }
+  /* ícone da mineradora ao lado do título: virado para quem está na frente da tela */
+  #asic-logo { transform: none; transform-origin: center; border-radius: 22px; }
   .live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--silk-2); margin-top: 4px; }
   .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--led-good); box-shadow: 0 0 6px var(--led-good); }
   .live.stale { color: var(--loss-text); }
@@ -116,8 +129,8 @@
   .totals .v.loss, .totals .now b.loss, .bay-money.loss { color: var(--loss-text); }
 
   .bays { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; }
-  .bay { display: block; color: inherit; border-radius: 10px; padding: 10px 12px 11px; box-shadow: inset 0 0 0 1px var(--hair); min-width: 0; }
-  .bay:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--muted); }
+  .bay { display: block; color: inherit; border-radius: 10px; padding: 10px 12px 11px; box-shadow: inset 0 0 0 1px var(--hair); min-width: 0; transition: box-shadow .18s ease, transform .18s ease; }
+  .bay:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--muted); transform: translateY(-1px); }
   .bay-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; min-width: 0; }
   .bay-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .led { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: transparent; box-shadow: inset 0 0 0 1.5px var(--silk-2); }
@@ -141,18 +154,27 @@
   .alert-banner[hidden] { display: none; }
   .al { display: grid; grid-template-columns: 20px minmax(0, 1fr) 30px; gap: 8px; align-items: start; padding: 8px 0; font-size: 14px; }
   .al + .al { border-top: 1px solid var(--hair); }
-  .al-ic { font-size: 12px; line-height: 21px; }
+  .al-ic { display: flex; justify-content: center; padding-top: 4px; }
+  .al-ic svg { display: block; }
+  .al.bad .al-ic { color: var(--critical); }
+  .al.info .al-ic { color: var(--accent); }
   .al .close { margin: -4px 0 0; }
 
   /* ---------------- seções e cards */
-  h2 { font: 600 15px/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin: 28px 0 10px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h2 { font: 600 15px/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin: 32px 0 12px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   h2 .aside { font: 400 13.5px var(--text); color: var(--muted); letter-spacing: normal; text-transform: none; }
   .grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
   .grid > * { min-width: 0; flex: 1 1 330px; }
   .grid > .card { display: flex; flex-direction: column; }
   .grid > .card > .stamp { margin-top: auto; padding-top: 10px; }
-  .card { background: var(--glass); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--glass-edge); padding: 16px; min-width: 0; scroll-margin-top: 16px; }
-  .card:target { box-shadow: inset 0 0 0 2px var(--accent); }
+  .card { background: var(--glass); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--glass-edge); padding: 16px; min-width: 0; scroll-margin-top: 16px; transition: box-shadow .18s ease; }
+  .card:target, .card:focus-within { box-shadow: inset 0 0 0 2px var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+  /* botões e links dentro dos cards: foco visível para navegação por teclado */
+  .card button:focus-visible, .card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .bay, .card, .close, .ctl-open, .leve-btn, a { transition: none !important; }
+    .bay:hover { transform: none; }
+  }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .card-title { font: 600 18px/1.2 var(--cond); }
   .card-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
@@ -165,6 +187,8 @@
 
   .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; padding: 2px 10px 2px 8px; border-radius: 999px; white-space: nowrap; }
   .pill svg { width: 12px; height: 12px; }
+  /* pílulas: texto acessível para leitores de tela via aria-label no pai */
+  .pill[aria-label] { position: relative; }
   .pill.online  { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good-text); }
   .pill.warning { background: var(--warning); color: #13201a; }
   .pill.offline { background: var(--critical); color: #fff; }
@@ -406,7 +430,7 @@
     background: radial-gradient(circle, color-mix(in srgb, var(--nq-teal) 16%, transparent) 40%, transparent 74%);
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--nq-teal) 72%, transparent), 0 0 22px color-mix(in srgb, var(--nq-teal) 34%, transparent); }
   .nq2-fanring svg { width: 86%; height: 86%; color: var(--nq-teal);
-    animation: nq2-spin 3.4s linear infinite; }   /* só transform: o brilho fica no anel, que não gira */
+    animation: nq2-spin 3.4s linear infinite; transform-origin: center; will-change: transform; }   /* só transform: o brilho fica no anel, que não gira */
   @keyframes nq2-spin { to { transform: rotate(360deg); } }
   .nq2-fanv { margin-top: 8px; text-align: center; font: 700 22px/1.1 var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
   .nq2-fanv small { display: block; margin-top: 1px; font: 600 12px var(--cond); letter-spacing: .16em; color: var(--muted); }
@@ -526,31 +550,44 @@
   .err { color: var(--loss-text); font-size: 13.5px; margin-top: 8px; }   /* --critical lia a 3,5:1 no escuro */
   .empty { color: var(--muted); padding: 40px 0; text-align: center; }
 
-  .close { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 20px; line-height: 1; width: 30px; height: 30px; margin: -5px -7px -5px 0; border-radius: 8px; cursor: pointer; flex-shrink: 0; }
+  .close { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 20px; line-height: 1; width: 30px; height: 30px; margin: -5px -7px -5px 0; border-radius: 8px; cursor: pointer; flex-shrink: 0; transition: background .15s ease, color .15s ease; }
   .close:hover { background: var(--track); color: var(--ink); }
+  .close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; background: var(--track); color: var(--ink); }
   .head-actions { display: flex; align-items: center; gap: 6px; }
   .pill.sleeping { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 
   /* ---------------- controle remoto (Fase 4) */
-  /* Leda: assistente de voz (botão flutuante + diálogo). Só aparece se o servidor tiver [leda] api_key. */
-  .leda-fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; gap: 8px;
+  /* Leda: assistente de voz (só o botão flutuante; toque e fale). Só aparece se o servidor tiver [leda] api_key. */
+  .leda-wrap { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: calc(100vw - 32px); }
+  .leda-wrap[hidden] { display: none; }
+  .leda-toast { padding: 9px 13px; border-radius: 12px; font-size: 13.5px; line-height: 1.4; max-width: min(320px, calc(100vw - 32px));
+    background: var(--surface); color: var(--ink); border: 1px solid var(--hair); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .leda-toast[hidden] { display: none; }
+  /* novo recorde de share: aviso passageiro, sem cobrir o topo no celular */
+  .recorde-toast { position: fixed; right: 16px; top: calc(16px + env(safe-area-inset-top)); z-index: 45;
+    display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 14px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--accent);
+    box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 18px rgba(34,197,94,.25);
+    font-size: 14px; line-height: 1.35; max-width: min(340px, calc(100vw - 32px)); }
+  .recorde-toast[hidden] { display: none; }
+  .recorde-toast .emoji { font-size: 22px; }
+  .recorde-toast b { display: block; }
+  .recorde-toast .sub { opacity: .72; font-size: 12.5px; }
+  .leda-fab { display: inline-flex; align-items: center; gap: 8px;
     padding: 12px 18px; border: 0; border-radius: 999px; cursor: pointer; font: 700 17px var(--cond); color: #04120b;
-    background: linear-gradient(135deg, #7df0a8, #3ee07a); box-shadow: 0 8px 24px rgba(0,0,0,.35), 0 0 18px rgba(62,224,122,.45); }
-  .leda-fab[hidden] { display: none; }
+    background: linear-gradient(135deg, #4ADE80, #22C55E); box-shadow: 0 8px 24px rgba(0,0,0,.35), 0 0 18px rgba(34,197,94,.45); }
+  .leda-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .leda-fab[aria-pressed="true"] { background: #ff5a55; color: #fff; animation: leda-ouvindo 1s ease-in-out infinite alternate; }
+  .leda-fab[data-state="busy"] { opacity: .82; cursor: progress; }
+  .leda-fab[data-state="speaking"] { background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #04120b; }
   .leda-fab svg { width: 20px; height: 20px; }
-  .leda-fala { min-height: 64px; padding: 12px 14px; border-radius: 12px; background: var(--track); line-height: 1.45; white-space: pre-wrap; }
-  .leda-fala .q { color: var(--muted); font-size: 13px; display: block; margin-bottom: 6px; }
-  .leda-form { display: flex; gap: 8px; }
-  .leda-form input { flex: 1; min-width: 0; font: 16px var(--sans, inherit); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hair); background: var(--surface); color: var(--ink); }
-  .leda-form button { border: 0; border-radius: 10px; padding: 0 14px; font: 600 15px var(--cond); cursor: pointer; background: var(--track); color: var(--ink); }
-  .leda-form .enviar { background: #3ee07a; color: #04120b; }
-  .leda-mic[aria-pressed="true"] { background: #ff5a55; color: #fff; animation: leda-ouvindo 1s ease-in-out infinite alternate; }
   @keyframes leda-ouvindo { to { opacity: .6; } }
-  html.leve .leda-mic { animation: none !important; }
-  @media (prefers-reduced-motion: reduce) { .leda-mic { animation: none !important; } }
-  .ctl-open { border: 1px solid var(--hair); background: var(--surface); color: var(--ink-2); font: 500 13px var(--cond); padding: 3px 9px 3px 7px; border-radius: 999px;
+  html.leve .leda-fab { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) { .leda-fab { animation: none !important; } }
+  .ctl-open { border: 1px solid var(--hair); background: var(--surface); color: var(--ink-2); font: 500 13px var(--cond); padding: 3px 9px 3px 7px; border-radius: 999px; transition: color .15s ease, border-color .15s ease, background .15s ease;
     cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .ctl-open:hover { color: var(--ink); border-color: var(--muted); }
+  .ctl-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
   .ctl-open svg { width: 14px; height: 14px; }
   dialog.ctl { width: min(460px, calc(100vw - 32px)); border: 0; border-radius: 14px; padding: 0; background: var(--surface); color: var(--ink);
     box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px var(--hair); }
@@ -563,6 +600,7 @@
   .ctl-row select { flex: 1 1 200px; min-width: 0; font: 15px var(--text); padding: 7px 8px; border-radius: 8px; border: 1px solid var(--hair); background: var(--page); color: var(--ink); }
   .btn { font: 600 14px var(--cond); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--hair); background: var(--page); color: var(--ink); cursor: pointer; }
   .btn:hover { border-color: var(--muted); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn.danger { background: var(--critical); border-color: var(--critical); color: #fff; }
   .btn:disabled { opacity: .55; cursor: default; }
@@ -574,6 +612,7 @@
   .ctl-note { color: var(--muted); font-size: 12.5px; }
   .linkbtn { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
   .linkbtn:hover { text-decoration: underline; }
+  .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   .hidden-note { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
 
   /* ---------------- gráfico (paleta categórica validada — não mexer) */
@@ -734,6 +773,28 @@
     .wx-time, .wx-temp { font-size: 30px; } .wx-icon { width: 46px; height: 46px; }
     .wx-stats { grid-template-columns: minmax(0, 1fr); }
     .wx-stats div { border-bottom: 1px solid var(--wx-line); padding-bottom: 7px; }
+  }
+
+  /* tempo embutido no cartão do rack: ocupa o vazio entre a marca e os números */
+  .rack-wx { flex: 1 1 420px; min-width: 0; }
+  .rack-wx .wx { width: 100%; margin-top: 0; border-radius: 12px; }
+  @media (min-width: 900px) {
+    .rack-wx .wx { padding: 10px 14px; gap: 6px 16px;
+      grid-template-columns: 70px minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1fr); }
+    .rack-wx .wx-globe { width: 70px; }
+    .rack-wx .wx-time { font-size: 26px; } .rack-wx .wx-time small { font-size: 14px; }
+    .rack-wx .wx-date { margin-top: 4px; font-size: 12.5px; }
+    .rack-wx .wx-place { margin-top: 4px; font-size: 12.5px; }
+    .rack-wx .wx-place svg { width: 14px; height: 14px; }
+    .rack-wx .wx-now { gap: 10px; }
+    .rack-wx .wx-icon { width: 40px; height: 40px; }
+    .rack-wx .wx-temp { font-size: 26px; } .rack-wx .wx-temp small { font-size: 14px; }
+    .rack-wx .wx-desc { margin-top: 2px; font-size: 12.5px; }
+    .rack-wx .wx-stats { gap: 3px; }
+    .rack-wx .wx-stats div { padding-bottom: 3px; }
+    .rack-wx .wx-stats dt { font-size: 12px; gap: 6px; } .rack-wx .wx-stats dt svg { width: 14px; height: 14px; }
+    .rack-wx .wx-stats dd { font-size: 15px; } .rack-wx .wx-stats dd small { font-size: 11px; }
+    .rack-wx .wx-note { margin-top: 0; font-size: 10.5px; opacity: .85; }
   }
 
   /* ---------------- blocos */
@@ -900,13 +961,13 @@
   @media (prefers-reduced-motion: reduce) { .festa, .festa-card, .festa-coin { animation: none; } }
 
   /* ---------------- mempool ao vivo (no estilo do mempool.space): taxa mínima, memória e transações na fila */
-  .mp { --mp-bg: #13162a; --mp-blue: #3b74f2; --mp-ink: #e8ebf5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 22px;
+  .mp { --mp-bg: #13162a; --mp-blue: #5b8df5; --mp-ink: #e8ebf5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 22px;
     align-items: start; text-align: center; background: var(--mp-bg); border-radius: 12px; padding: 14px 18px; color: var(--mp-ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
   .mp h3 { margin: 0 0 6px; font: 500 15px var(--text); color: var(--mp-blue); }
   .mp-val { font: 500 22px var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .mp-val small { font-size: 13px; color: var(--mp-ink); margin-left: 3px; }
   .mp-mem { position: relative; height: 26px; border-radius: 4px; background: #2d3352; overflow: hidden; }
-  .mp-mem span { position: absolute; inset: 0 auto 0 0; background: #b8900f; transition: width .6s ease; }
+  .mp-mem span { position: absolute; inset: 0 auto 0 0; background: #8a6a08; transition: width .6s ease; }
   .mp-mem b { position: relative; display: block; line-height: 26px; font: 500 13px var(--text); color: #fff; font-variant-numeric: tabular-nums; }
   @media (max-width: 560px) {
     .mp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px; }
@@ -995,6 +1056,7 @@
 
   @media (max-width: 820px) {
     .rack-top { flex-direction: column; align-items: stretch; }
+    .rack-wx { flex: 0 1 auto; }
     .totals { align-items: flex-start; text-align: left; width: 100%; }
     .totals .stats { justify-content: flex-start; }
     .nq2-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
@@ -1041,21 +1103,43 @@
 </style>
 </head>
 <body>
-<main>
+  <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
+<main id="main-content">
   <section class="rack" aria-labelledby="titulo">
     <div class="rack-top">
       <div>
         <div class="brand-stage" id="brand-stage">
           <div class="brand-row">
-            <img id="asic-logo" src="/static/mineradora.png" alt="Painel de Controle"
+            <img id="asic-logo" src="/static/mineradora.png?v=20261204" alt="Painel de Controle"
                  width="100" height="100"
                  style="display:block;width:100px;height:100px;object-fit:contain;"/>
             <h1 id="titulo" class="brand-title">Painel de Controle</h1>
           </div>
         </div>
         <div class="live" id="updated" aria-live="polite"><i id="live-led"></i><span>Conectando…</span></div>
-        <button class="leve-btn" id="leve-btn" type="button" aria-pressed="false" title="Desliga as animações para poupar memória e bateria; os dados continuam ao vivo">
+        <button class="leve-btn" id="leve-btn" type="button" aria-pressed="false" aria-label="Alternar modo leve (desliga animações para poupar memória e bateria; os dados continuam ao vivo)">
           <span class="sw" aria-hidden="true"></span>Modo leve</button>
+      </div>
+      <div class="rack-wx" id="rack-wx">
+        <section class="card wx sky-night" aria-label="Hora local e tempo">
+          <div class="wx-bg" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="flash"></i></div>
+          <div class="wx-globe" aria-hidden="true"><canvas id="wx-globe"></canvas></div>
+          <div class="wx-clock">
+            <div class="wx-time" id="wx-time">--:--<small>:--</small></div>
+            <div class="wx-date" id="wx-date"></div>
+            <div class="wx-place"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18s6-5.6 6-10.2A6 6 0 0 0 4 7.8C4 12.4 10 18 10 18Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="7.8" r="2.2" fill="currentColor"/></svg><span id="wx-place">Localizando…</span></div>
+          </div>
+          <div class="wx-now">
+            <div class="wx-icon" id="wx-icon" aria-hidden="true"></div>
+            <div><div class="wx-temp" id="wx-temp">--<small>°C</small></div><div class="wx-desc" id="wx-desc">Carregando o tempo…</div></div>
+          </div>
+          <dl class="wx-stats">
+            <div><dt><svg class="ic-thermo" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="16.6" r="2.1" fill="#ff6a55"/><rect class="merc" x="11.1" y="7" width="1.8" height="9" rx=".9" fill="#ff6a55"/><path d="M15.5 6h2M15.5 9h1.5M15.5 12h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Sensação térmica</dt><dd id="wx-feel">— <small>°C</small></dd></div>
+            <div><dt><svg class="ic-wind" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="g1" d="M2 8h11a3 3 0 1 0-3-3"/><path class="g2" d="M2 12h17a3 3 0 1 1-3 3"/><path class="g3" d="M2 16h7"/></svg>Vento</dt><dd id="wx-wind">— <small>km/h</small></dd></div>
+            <div><dt><svg class="ic-drop" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="wx-dclip"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5Z"/></clipPath></defs><g clip-path="url(#wx-dclip)"><rect class="water" id="wx-water" x="0" y="11" width="24" height="14" fill="#4aa3ff"/></g><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 15a3 3 0 0 0 2 2.6" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7"/></svg>Humidade</dt><dd id="wx-hum">— <small>%</small></dd></div>
+          </dl>
+          <div class="wx-note" id="wx-note"></div>
+        </section>
       </div>
       <div class="totals" id="totals"></div>
     </div>
@@ -1080,26 +1164,6 @@
       <div class="hb-tiles" id="hb-tiles"></div>
     </div>
     <details class="tbl"><summary>Ver como tabela</summary><div class="scroll" id="chart-table"></div></details>
-  </section>
-
-  <section class="card wx sky-night" aria-label="Hora local e tempo">
-    <div class="wx-bg" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="flash"></i></div>
-    <div class="wx-globe" aria-hidden="true"><canvas id="wx-globe"></canvas></div>
-    <div class="wx-clock">
-      <div class="wx-time" id="wx-time">--:--<small>:--</small></div>
-      <div class="wx-date" id="wx-date"></div>
-      <div class="wx-place"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18s6-5.6 6-10.2A6 6 0 0 0 4 7.8C4 12.4 10 18 10 18Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="7.8" r="2.2" fill="currentColor"/></svg><span id="wx-place">Localizando…</span></div>
-    </div>
-    <div class="wx-now">
-      <div class="wx-icon" id="wx-icon" aria-hidden="true"></div>
-      <div><div class="wx-temp" id="wx-temp">--<small>°C</small></div><div class="wx-desc" id="wx-desc">Carregando o tempo…</div></div>
-    </div>
-    <dl class="wx-stats">
-      <div><dt><svg class="ic-thermo" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="16.6" r="2.1" fill="#ff6a55"/><rect class="merc" x="11.1" y="7" width="1.8" height="9" rx=".9" fill="#ff6a55"/><path d="M15.5 6h2M15.5 9h1.5M15.5 12h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Sensação térmica</dt><dd id="wx-feel">— <small>°C</small></dd></div>
-      <div><dt><svg class="ic-wind" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="g1" d="M2 8h11a3 3 0 1 0-3-3"/><path class="g2" d="M2 12h17a3 3 0 1 1-3 3"/><path class="g3" d="M2 16h7"/></svg>Vento</dt><dd id="wx-wind">— <small>km/h</small></dd></div>
-      <div><dt><svg class="ic-drop" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="wx-dclip"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5Z"/></clipPath></defs><g clip-path="url(#wx-dclip)"><rect class="water" id="wx-water" x="0" y="11" width="24" height="14" fill="#4aa3ff"/></g><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 15a3 3 0 0 0 2 2.6" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7"/></svg>Humidade</dt><dd id="wx-hum">— <small>%</small></dd></div>
-    </dl>
-    <div class="wx-note" id="wx-note"></div>
   </section>
 
   <h2>Máquinas</h2>
@@ -1138,19 +1202,14 @@
 
 </main>
 
-<button class="leda-fab" id="leda-fab" type="button" hidden aria-label="Falar com a Leda, a assistente de voz">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Leda</button>
-<dialog class="ctl" id="leda-dlg" aria-labelledby="leda-tit">
-  <div class="ctl-head"><b id="leda-tit">Leda</b><button class="close" type="button" id="leda-fechar" aria-label="Fechar">×</button></div>
-  <div class="ctl-body">
-    <div class="leda-fala" id="leda-fala" aria-live="polite">Oi! Pergunte sobre as suas máquinas. Toque no microfone e fale, ou escreva.</div>
-    <form class="leda-form" id="leda-form">
-      <input id="leda-q" type="text" autocomplete="off" placeholder="Ex.: Como está a S19?" aria-label="Pergunta para a Leda" maxlength="500">
-      <button class="leda-mic" id="leda-mic" type="button" aria-pressed="false" aria-label="Falar (microfone)" hidden>🎤</button>
-      <button class="enviar" type="submit">Enviar</button>
-    </form>
-  </div>
-</dialog>
+<div class="leda-wrap" id="leda-wrap" hidden>
+  <div class="leda-toast" id="leda-toast" role="status" aria-live="polite" hidden></div>
+  <button class="leda-fab" id="leda-fab" type="button" aria-pressed="false" aria-label="Falar com a Leda, a assistente de voz">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <span id="leda-fab-txt">Leda</span>
+  </button>
+</div>
+<div class="recorde-toast" id="recorde-toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 const REFRESH_MS = 10000;
@@ -1199,7 +1258,7 @@ const sats = n => n == null ? "—" : `${n.toLocaleString("pt-BR")} sats`;
 
 function pill(status) {
   const s = STATUS[status] || STATUS.unknown;
-  return `<span class="pill ${status}">${s.icon}${s.label}</span>`;
+  return `<span class="pill ${status}" role="status" aria-label="Status: ${s.label}">${s.icon}${s.label}</span>`;
 }
 function metric(k, v, cls = "") { return `<div class="metric${cls ? " " + cls : ""}"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
 function tempMetric(label, t, limit) {
@@ -1283,15 +1342,19 @@ function moneyMetric(k, v, sub, extra = "") {
   return `<div class="metric ${extra}"><div class="k">${k}</div><div class="v ${cls}">${eurSigned(v)}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
 }
 const STOPPED = { offline: "parada", sleeping: "dormindo" };
-// quanto a máquina custa AGORA: parada (offline) não rende, mas a energia pode continuar sendo cobrada
-const nowProfit = (f, status) => status === "offline" && f.energy_eur_day != null ? -f.energy_eur_day : f.profit_eur_day;
+// quanto a máquina custa AGORA: o backend separa "agora" do histórico (parada com tarifa = 0)
+const nowProfit = (f, status) => f.now_profit_eur_day != null ? f.now_profit_eur_day
+  : status === "offline" && f.energy_eur_day != null ? -f.energy_eur_day : f.profit_eur_day;
 function financeVerdict(f, status) {  // uma frase com o veredito e o porquê
   const P = f.profit_eur_day, T = f.tariff_eur_kwh, B = f.breakeven_eur_kwh, EP = f.expected_profit_eur_day;
   const atTariff = T ? `, com a energia a ${kwh(T)} €/kWh` : "";
   if (STOPPED[status]) {
     let s = `<b class="loss">Agora: ${STOPPED[status]}, sem receita.</b>`;
-    if (status === "offline" && f.energy_eur_day != null)
-      s += ` Se continuar ligada no hosting, a energia (≈ ${eur(f.energy_eur_day)} por dia) continua sendo cobrada.`;
+    if (status === "offline" && f.energy_basis === "tarifa" && f.potential_energy_eur_day != null)
+      s += ` Parada, não consome energia: <b>0,00 € por dia</b>.` +
+           ` Ligada, seriam ≈ ${eur(f.potential_energy_eur_day)} por dia.`;
+    else if (status === "offline" && f.energy_eur_day != null)
+      s += ` O custo fixo de ${eur(f.now_energy_eur_day ?? f.energy_eur_day)} por dia continua.`;
     if (EP != null) s += ` Funcionando nos ${nf(f.expected_ths, 0)} TH/s esperados, ${EP < 0 ? `ainda perderia ${eur(-EP)}` : `ganharia ${eur(EP)}`} por dia${atTariff}.`;
     return s;
   }
@@ -1312,10 +1375,14 @@ function financeBlock(f, status) {
   const revSub = f.avg_ths != null ? `${hrText(f.avg_ths)}, ${esc(f.avg_source)}${f.fee_pct ? `, taxa ${nf(f.fee_pct, 1)}%` : ""}` : "";
   const verdict = financeVerdict(f, status);
   const stopped = status === "offline" && f.energy_eur_day != null;
+  const eNow = f.now_energy_eur_day ?? f.energy_eur_day;
+  const eNowSub = status === "offline" && f.energy_basis === "tarifa" && f.potential_energy_eur_day != null
+    ? `parada · se ligada: ${eur(f.potential_energy_eur_day)}/dia` : energySub;
+  const agoraSub = stopped ? (eNow === 0 ? "por dia, parada sem consumo" : "por dia, só energia") : "";
   const tiles = stopped
-    ? moneyMetric("Agora", nowProfit(f, status), "por dia, só energia", "lead")
+    ? moneyMetric("Agora", nowProfit(f, status), agoraSub, "lead")
       + moneyMetric("Últimas 24 h", f.profit_eur_day, f.revenue_eur_day != null ? `por dia: receita ${eur(f.revenue_eur_day)} − energia ${eur(f.energy_eur_day)}` : "")
-      + metric("Energia", `${eur(f.energy_eur_day)}<div class="sub">${energySub}</div>`)
+      + metric("Energia", `${eur(eNow)}<div class="sub">${eNowSub}</div>`)
     : moneyMetric("Resultado", f.profit_eur_day, f.profit_eur_month != null ? `≈ ${eurSigned(f.profit_eur_month)} por mês` : "", "lead")
       + metric("Receita", f.revenue_eur_day != null ? `${eur(f.revenue_eur_day)}<div class="sub">${revSub}</div>` : "—")
       + metric("Energia", f.energy_eur_day != null ? `${eur(f.energy_eur_day)}<div class="sub">${energySub}</div>` : "—");
@@ -1330,11 +1397,12 @@ function financeBlock(f, status) {
 const SPARK = ["var(--s1)", "var(--s2)", "var(--s4)", "var(--s5)", "var(--s3)", "var(--s6)"];
 function sparkSvg(id) {                // hashrate da máquina no período do gráfico de cima, em 40 médias (sem o serrilhado de cada leitura)
   const i = hist ? hist.series.findIndex(x => x.id === id) : -1, s = i >= 0 ? hist.series[i] : null;
-  if (!s || !s.points.length) return "";
+  if (!s || s.points.length < 2) return "";
   const N = 40, W = 300, H = 56, x0 = hist.since, span = (hist.until - x0) / N, step = W / N;
   const sum = Array(N).fill(0), cnt = Array(N).fill(0);
   for (const [t, v] of s.points) { const k = Math.min(N - 1, Math.max(0, Math.floor((t - x0) / span))); sum[k] += v; cnt[k]++; }
   const val = sum.map((v, k) => cnt[k] ? v / cnt[k] : null);
+  if (val.filter(v => v != null && v > 0).length < 2) return "";   // sem histórico útil não vira gráfico: evita caixa vazia no card
   const max = Math.max(...val.filter(v => v != null)) * 1.15 || 1;
   const Y = v => (H - 2 - v / max * (H - 6)).toFixed(1);
   let line = "", area = "", seg = [];
@@ -1456,7 +1524,7 @@ function machineCard(m, t) {          // visor do NERDQaxe com as cores do paine
       <div class="nq2-asicname">${esc(online && L.model ? L.model : "—")}</div>
       <div class="nq2-rows">${rows}</div>
       <div class="nq2-chips-k">Chips</div>
-      <div class="nq2-chips">${[74, 84, 62, 44].map((h, i) => `<i class="${online ? (i === 3 ? "warn" : "") : "off"}" style="--h:${h}%"></i>`).join("")}</div>
+      <div class="nq2-chips" aria-hidden="true">${[74, 84, 62, 44].map((h, i) => `<i class="${online ? (i === 3 ? "warn" : "") : "off"}" style="--h:${h}%"></i>`).join("")}</div>
     </div>`;
 
   const chartBlock = chart ? `<div class="nq2-chart">
@@ -1472,9 +1540,10 @@ function machineCard(m, t) {          // visor do NERDQaxe com as cores do paine
     '<span class="dot">·</span>' +
     `<span>média 24 h <b>${av} ${au}</b></span></div>`;
 
-  return `<article class="card mcard nq2" id="m-${esc(m.id)}" style="--t: ${t}" aria-label="${esc(m.name)}">
+  const cardLabel = `${esc(m.name)}, ${liveLabel.toLowerCase()}, ${ths != null ? `${hv} ${hu}` : "sem leitura de hashrate"}`;
+  return `<article class="card mcard nq2" id="m-${esc(m.id)}" style="--t: ${t}" aria-label="${cardLabel}">
     <div class="nq2-top">
-      <span class="nq2-live${liveCls}"><i aria-hidden="true"></i>${liveLabel}</span>
+      <span class="nq2-live${liveCls}" aria-label="Status: ${liveLabel}" role="status"><i aria-hidden="true"></i>${liveLabel}</span>
       <span class="nq2-top-right">${control}<span class="nq2-sig">${NQ2_SIGNAL}<span>${esc(worker)}</span></span></span>
     </div>
     <h3 class="nq2-name">${esc(m.name)}</h3>
@@ -1543,8 +1612,11 @@ function minerCard(m, t) {
   const up = L && L.online && L.uptime_s != null ? `<div class="mup on"><span>Ligada há</span><b>${duration(L.uptime_s)}</b></div>`
     : P && P.last_seen ? `<div class="mup${m.status !== "idle" && stale(P.last_seen) || (P.online ? " on" : "")}"><span>Último share</span><b>${ago(P.last_seen)}</b></div>` : "";
   const typeClass = m.type === "bitaxe" || m.type === "s19" || /bitaxe/i.test(m.id) || /s19/i.test(m.id) ? " bitaxe-s19" : "";
+  const ths2 = L && L.online ? L.hashrate_ths : (P && P.online ? P.hashrate_ths : null);
+  const [hv2, hu2] = hashrate(ths2);
+  const cardLabelRental = `${esc(m.name)}, ${m.status}, ${ths2 != null ? `${hv2} ${hu2}` : "sem leitura de hashrate"}, aluguel`;
   const eqBars = isBitaxeOrS19 ?
-    `<div class="eq-bars">
+    `<div class="eq-bars" aria-hidden="true">
       <span style="animation-delay: calc(var(--t, 0) * -1s + 0.00s); height: 18%"></span>
       <span style="animation-delay: calc(var(--t, 0) * -1s + 0.12s); height: 32%"></span>
       <span style="animation-delay: calc(var(--t, 0) * -1s + 0.24s); height: 55%"></span>
@@ -1558,9 +1630,9 @@ function minerCard(m, t) {
       <span style="animation-delay: calc(var(--t, 0) * -1s + 1.20s); height: 30%"></span>
       <span style="animation-delay: calc(var(--t, 0) * -1s + 1.32s); height: 62%"></span>
     </div>` : "";
-  return `<article class="card mcard${typeClass}" id="m-${esc(m.id)}" style="--t: ${t}" aria-label="${esc(m.name)}">
+  return `<article class="card mcard${typeClass}" id="m-${esc(m.id)}" style="--t: ${t}" aria-label="${cardLabelRental}">
     ${eqBars}<div class="card-head"><div style="min-width:0"><div class="card-title">${esc(m.name)}</div><div class="msub">${sub}</div></div>
-      <div class="head-actions">${m.control ? `<button class="ctl-open" data-ctl="${esc(m.id)}" aria-label="Controle remoto de ${esc(m.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>Controle</button>` : ""}${pill(m.status)}${m.type === "rental" && !["online", "warning"].includes(m.status)
+      <div class="head-actions">${m.control ? `<button class="ctl-open" data-ctl="${esc(m.id)}" aria-label="Abrir controle remoto de ${esc(m.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>Controle</button>` : ""}${pill(m.status)}${m.type === "rental" && !["online", "warning"].includes(m.status)
         ? `<button class="close" data-hide="${esc(m.id)}" title="Fechar (aluguel encerrado)" aria-label="Fechar o card ${esc(m.name)}">×</button>` : ""}</div></div>
     ${reasons}${up}${sparkSvg(m.id)}${dayStrip(m)}${body}${m.rental ? rentalBlock(m.rental, "rent-" + m.id) : ""}${m.finance ? financeBlock(m.finance, m.status) : ""}
     ${m.local_at ? stampOf(m.local_at) : ""}
@@ -1591,12 +1663,12 @@ function poolCard(p) {
       ${metric("Bloco solo, em média", soloOdds(p.solo_blocks_per_day))}
       ${metric("Blocos achados", p.blocks_found ?? "—")}` : "";
   return `<article class="card">
-    <div class="card-head"><div><div class="card-title"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(name)}</a></div>
+    <div class="card-head"><div><div class="card-title"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(name)} <span class="visually-hidden">(abre em nova aba)</span></a></div>
       <div class="card-sub">Endereço ${esc(p.address)}</div></div>
       ${pill(p.ok ? "online" : "offline")}</div>
     ${p.error ? `<div class="err">${esc(p.error)}</div>` : ""}
     <div class="metrics">${metric("Hashrate", hr(p.hashrate_ths))}${metric("Melhor dificuldade", compact(p.best_diff))}${extra}</div>
-    ${rows ? `<div class="scroll"><table><thead><tr><th>Worker</th><th class="num">Hashrate</th><th class="num">Melhor dif.</th><th class="num">Visto</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
+    ${rows ? `<div class="scroll"><table><thead><tr><th scope="col">Worker</th><th scope="col" class="num">Hashrate</th><th scope="col" class="num">Melhor dif.</th><th scope="col" class="num">Visto</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
     ${p.at ? stampOf(p.at) : ""}
   </article>`;
 }
@@ -1619,9 +1691,10 @@ function totalsHtml(t, snap) {
 }
 const signCls = v => v < 0 ? "loss" : v > 0 ? "gain" : "";
 const own = miners => miners.filter(m => m.finance && m.type !== "rental");
-function nowLine(f, miners) {          // o ritmo de agora das máquinas próprias; parada conta só a energia
+function nowLine(f, miners) {          // o ritmo de agora das máquinas próprias; parada só entra se ainda custar
   if (f?.profit_eur_day == null) return "";
-  const stopped = own(miners).filter(m => m.status === "offline" && m.finance.energy_eur_day != null);
+  const stopped = own(miners).filter(m => m.status === "offline" &&
+    (m.finance.now_energy_eur_day ?? m.finance.energy_eur_day) > 0);
   const vals = own(miners).map(m => nowProfit(m.finance, m.status)).filter(v => v != null);
   const now = vals.length ? vals.reduce((a, b) => a + b, 0) : f.profit_eur_day;
   const why = stopped.length ? ` — ${esc(stopped.map(m => m.name).join(", "))} ${stopped.length === 1 ? "parada" : "paradas"}` : " com as máquinas próprias";
@@ -1655,7 +1728,7 @@ function ledgerHtml(list) {            // aluguéis terminados: guardados no ban
   return `<h2>Aluguéis terminados</h2>
   <section class="card ledger" aria-label="Aluguéis terminados">
     <div class="card-sub">Resultado de cada aluguel, guardado quando ele terminou. Fechar o cartão com × não apaga daqui.</div>
-    <div class="scroll"><table><thead><tr><th>Aluguel</th><th class="num">Custo</th><th class="num">Valor esperado</th><th class="num">Resultado</th></tr></thead>
+    <div class="scroll"><table><thead><tr><th scope="col">Aluguel</th><th scope="col" class="num">Custo</th><th scope="col" class="num">Valor esperado</th><th scope="col" class="num">Resultado</th></tr></thead>
       <tbody>${rows}</tbody>
       <tfoot><tr><td>Total, ${list.length} ${list.length === 1 ? "aluguel" : "aluguéis"}</td><td></td><td></td><td class="num ${signCls(total)}">${eurSigned(total)}</td></tr></tfoot></table></div>
   </section>`;
@@ -1674,24 +1747,29 @@ function bayHtml(m) {
   const cash = m.finance ? nowProfit(m.finance, m.status) : m.rental?.result_eur;
   const money = m.rental?.state === "novo" ? "custo não informado"
     : cash == null ? "" : m.finance ? `${eurSigned(cash)}/dia` : `aluguel ${eurSigned(cash)}`;
-  return `<a class="bay" href="#m-${esc(m.id)}" aria-label="${esc(m.name)}: ${esc(state)}${money ? ", " + esc(money) : ""}">
+  return `<a class="bay" href="#m-${esc(m.id)}">
     <div class="bay-head"><i class="led ${m.status}" aria-hidden="true"></i><span>${esc(m.name)}</span></div>
     <div class="bay-hash">${ths == null ? "—" : `${v}<small>${u}</small>${pulse(ths)}`}</div>
     <div class="bay-state">${esc(state)}</div>
     ${money ? `<div class="bay-money ${m.rental?.state === "novo" ? "" : signCls(cash)}">${esc(money)}</div>` : ""}
-    ${pct != null ? `<div class="bay-bar" title="${nf(pct, 0)}% do esperado"><span class="${pct < 70 ? "low" : ""}" style="width:${pct}%"></span></div>` : ""}
+    ${pct != null ? `<div class="bay-bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Hashrate: ${nf(pct, 0)}% do esperado" title="${nf(pct, 0)}% do esperado"><span class="${pct < 70 ? "low" : ""}" style="width:${pct}%"></span></div>` : ""}
   </a>`;
 }
 
 
+const AL_ICONS = {
+  alert: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 15 13.8H1L8 2.2Z"/><path d="M8 6.6v3.1" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".75" fill="currentColor" stroke="none"/></svg>',
+  info: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6.1"/><path d="M8 7.3v4" stroke-linecap="round"/><circle cx="8" cy="4.9" r=".75" fill="currentColor" stroke="none"/></svg>',
+};
 function renderAlerts(a) {
-  // Avisos no topo, só quando há algum: 🔴 alerta e ℹ️ informação. O × fecha o aviso (volta se resolver e acontecer de novo).
+  // Avisos no topo, só quando há algum: alerta (triângulo) e informação (i). O × fecha o aviso (volta se resolver e acontecer de novo).
   const banner = document.getElementById("alert-banner");
   const shown = a ? a.active.filter(x => !x.acked).sort((x, y) => (x.kind === "alert" ? 0 : 1) - (y.kind === "alert" ? 0 : 1)) : [];
   banner.hidden = !shown.length;
   banner.classList.toggle("info", shown.length > 0 && shown.every(x => x.kind !== "alert"));
+  banner.setAttribute("role", "alert");
   banner.innerHTML = shown.map(x => `<div class="al ${x.kind === "alert" ? "bad" : "info"}">
-    <span class="al-ic" aria-hidden="true">${x.kind === "alert" ? "🔴" : "ℹ️"}</span>
+    <span class="al-ic" aria-hidden="true">${AL_ICONS[x.kind === "alert" ? "alert" : "info"]}</span>
     <span class="al-t"><strong>${esc(x.title)}.</strong> ${esc(x.detail)} <span class="muted">Desde ${fmtTime(x.since, "", true)}.</span></span>
     <button class="close" data-ack="${esc(x.key)}" title="Apagar este aviso" aria-label="Apagar o aviso ${esc(x.title)}">×</button></div>`).join("");
 }
@@ -1816,12 +1894,32 @@ async function runControl(action, value) {
   refresh();
 }
 
+let bestSeen = null, recordeTimer = 0;
+function recordeToast(m, value) {          // aviso de novo recorde, só quando o valor aumenta entre leituras
+  const el = document.getElementById("recorde-toast");
+  if (!el) return;
+  el.innerHTML = `<span class="emoji" aria-hidden="true">🎉</span><div><b>Novo recorde de share</b>
+    <div class="sub">${esc(m.name)} · ${compact(value)} de dificuldade</div></div>`;
+  el.hidden = false;
+  clearTimeout(recordeTimer);
+  recordeTimer = setTimeout(() => { el.hidden = true; }, 12000);
+}
+function checkRecordes(miners) {
+  const next = new Map(miners.map(m => [m.id, m.best_share?.value ?? null]));
+  if (bestSeen) for (const m of miners) {          // 1ª leitura só memoriza; não anuncia recorde antigo
+    const v = next.get(m.id), old = bestSeen.get(m.id) ?? null;
+    if (v != null && (old == null || v > old)) recordeToast(m, v);
+  }
+  bestSeen = next;
+}
+
 async function refresh() {
   try {
     const r = await fetch("/api/status", { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     const s = await r.json();
     window.lastSnap = s;
+    checkRecordes(s.miners);
     lastOk = Date.now();
     const led = document.getElementById("live-led");   // pisca a cada leitura nova
     led.classList.remove("blink"); void led.offsetWidth; led.classList.add("blink");
@@ -1829,13 +1927,14 @@ async function refresh() {
     workerOwner = Object.fromEntries(s.miners.filter(m => m.pool && m.worker).map(m => [m.pool + "|" + m.worker, m.name]));
     btcEur = s.market?.btc_eur ?? null;
     document.getElementById("totals").innerHTML = totalsHtml(s.totals, s);
+    document.getElementById("totals").setAttribute("aria-live", "polite");
     const visible = s.miners.filter(m => !m.hidden), hidden = s.miners.filter(m => m.hidden);
     hiddenIds = new Set(hidden.map(m => m.id));
     document.getElementById("bays").innerHTML = visible.map(bayHtml).join("");
     const t = Date.now();
     document.getElementById("miners").innerHTML = visible.length ? visible.map(m => minerCard(m, t)).join("") : '<div class="empty">Nenhuma máquina visível</div>';
     document.getElementById("miners-hidden").innerHTML = hidden.length
-      ? `${hidden.length === 1 ? "Aluguel encerrado fechado" : "Aluguéis encerrados fechados"}: ${hidden.map(m => esc(m.name)).join(", ")}. <button class="linkbtn" data-showall>Mostrar de novo</button>` : "";
+      ? `${hidden.length === 1 ? "Aluguel encerrado fechado" : "Aluguéis encerrados fechados"}: ${hidden.map(m => esc(m.name)).join(", ")}. <button class="linkbtn" data-showall aria-label="Mostrar de novo todos os aluguéis encerrados">Mostrar de novo</button>` : "";
     document.getElementById("ledger").innerHTML = ledgerHtml(s.rentals_done);
     liveThs = s.totals?.hashrate_ths ?? null;
     if (hist) drawChart();
@@ -1982,7 +2081,7 @@ function drawChart() {
 
   // ----- tabela (leituras de cada intervalo, sem juntar)
   const names = hist.series.filter(s => s.points.length && !hiddenIds.has(s.id)).map(s => s.name);
-  document.getElementById("chart-table").innerHTML = `<table><thead><tr><th>Horário</th><th class="num">Total</th>${names.map(nm => `<th class="num">${esc(nm)}</th>`).join("")}</tr></thead><tbody>` +
+  document.getElementById("chart-table").innerHTML = `<table><thead><tr><th scope="col">Horário</th><th scope="col" class="num">Total</th>${names.map(nm => `<th scope="col" class="num">${esc(nm)}</th>`).join("")}</tr></thead><tbody>` +
     raw.slice().reverse().map(o => `<tr><td>${fmtTime(o.t, "", true)}</td><td class="num">${hrText(o.total)}</td>${names.map(nm => { const p = o.parts.find(x => x[0] === nm); return `<td class="num">${p ? hrText(p[1]) : "—"}</td>`; }).join("")}</tr>`).join("") +
     `</tbody></table>`;
   if (sel != null) show(sel);
@@ -2357,8 +2456,7 @@ function neoMined(b, d, i, arrived) {
   const pool = esc(POOL_NAMES[b.pool_slug] || b.pool_name);
   const coin = esc(b.coin || "BTC");
   const tags = blockTags(b), logo = poolLogo(b);
-  const label = `Bloco ${H(b.height)}, minerado por ${b.pool_name}, ${b.ts ? fmtTime(b.ts, "", true) : "data desconhecida"}`;
-  return `<${tag} class="neo-item mined${b.mine ? " mine" : ""}${b.found_by_me || b.paid_me ? " found" : ""}${arrived ? " arrived" : ""}"${attrs} style="--o:${-(i * .37).toFixed(2)}s" aria-label="${esc(label)}">
+  return `<${tag} class="neo-item mined${b.mine ? " mine" : ""}${b.found_by_me || b.paid_me ? " found" : ""}${arrived ? " arrived" : ""}"${attrs} style="--o:${-(i * .37).toFixed(2)}s">
     <div class="neo-scene" aria-hidden="true">
       <div class="neo-float"><div class="neo-cube">
         <div class="f front"><div class="lbl">Altura do bloco</div><div class="big">${H(b.height)}</div>
@@ -2380,9 +2478,8 @@ function neoMined(b, d, i, arrived) {
 function neoPending(p, d, nextHeight, subsidy) {
   const h = nextHeight ? H(nextHeight + p.index) + (p.blocks > 1 ? "+" : "") : (p.index ? `+${p.index + 1}` : "Próximo");
   const cap = p.index === 0 ? `${nf(subsidy, 3)} BTC subsídio + taxas` : p.blocks > 1 ? `mais ${p.blocks} blocos na fila` : `em ~${p.eta_min} min`;
-  const label = `${p.index === 0 ? "Próximo bloco" : `Bloco na fila, em cerca de ${p.eta_min} minutos`}: ${p.tx_count ?? "?"} transações esperando, taxa mediana ${feeFmt(p.median_fee)} sat/vB. Ainda não minerado.`;
   return `<a class="neo-item next${p.index === 0 ? " first" : " later"}" href="${esc(`${d.mempool_url}/mempool-block/${p.index}`)}" target="_blank" rel="noopener"
-      style="--o:${(p.index * .41).toFixed(2)}s" aria-label="${esc(label)}">
+      style="--o:${(p.index * .41).toFixed(2)}s">
     <div class="neo-scene" aria-hidden="true">
       <div class="neo-float"><div class="neo-cube">
         <div class="f front"><div class="lbl">${p.index === 0 ? "Próxima altura" : "Na fila"}</div><div class="big">${h}</div>
@@ -2441,8 +2538,8 @@ function renderBlocks(d) {
       <td class="num hide-sm">${btc(b.fees_sats)}${b.fees_sats != null ? ` <small class="muted">${esc(b.coin)}</small>` : ""}</td>
       <td class="num hide-sm">${b.tx_count == null ? "—" : b.tx_count.toLocaleString("pt-BR")}</td></tr>`;
   }).join("");
-  const table = rows ? `<details class="tbl"><summary>Ver como lista</summary><table class="blocks-table"><thead><tr><th>Bloco</th><th>Quando</th><th>Pool</th>
-      <th class="num">Recompensa</th><th class="num hide-sm">Taxas</th><th class="num hide-sm">Transações</th></tr></thead><tbody>${rows}</tbody></table></details>`
+  const table = rows ? `<details class="tbl"><summary>Ver como lista</summary><table class="blocks-table"><thead><tr><th scope="col">Bloco</th><th scope="col">Quando</th><th scope="col">Pool</th>
+      <th scope="col" class="num">Recompensa</th><th scope="col" class="num hide-sm">Taxas</th><th scope="col" class="num hide-sm">Transações</th></tr></thead><tbody>${rows}</tbody></table></details>`
     : '<div class="muted" style="margin-top:12px">Nenhum bloco encontrado ainda.</div>';
   const notes = d.notes.map(n => `<div>${esc(n)}</div>`).join("");
   const body = document.getElementById("blocks-body");
@@ -2705,52 +2802,177 @@ let blockTick = 0;                    // a fila muda rápido: Rede a cada 20 s, 
 setInterval(() => { if (bview === "rede" || ++blockTick % 3 === 0) loadBlocks(); }, 20000);
 
 // ------------------------------------------------------------------ Leda (assistente de voz)
-// O navegador transcreve a fala (quando sabe), o servidor pergunta ao Gemini e devolve texto + voz (WAV).
-// No iPhone o som só toca se o elemento <audio> foi "destravado" num toque: por isso o silêncio no início.
+// Só o botão flutuante: toque e fale. Quem entende a fala é o Gemini, no servidor.
 {
-  const fab = document.getElementById("leda-fab"), dlg = document.getElementById("leda-dlg");
-  const fala = document.getElementById("leda-fala"), q = document.getElementById("leda-q");
-  const mic = document.getElementById("leda-mic"), form = document.getElementById("leda-form");
+  const wrap = document.getElementById("leda-wrap"), fab = document.getElementById("leda-fab");
+  const fabTxt = document.getElementById("leda-fab-txt"), toast = document.getElementById("leda-toast");
   const som = new Audio(), SILENCIO = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
   const destravar = () => { som.src = SILENCIO; som.play().catch(() => {}); };
-  const Reconhecer = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let ouvindo = null, ocupada = false;
+  const seguro = !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  let gravador = null, fluxo = null, ocupada = false, ctx = null, vigia = 0, toastTimer = 0;
 
-  fetch("/api/leda").then(r => r.json()).then(d => { fab.hidden = !d.ativa; }).catch(() => {});
-  fab.addEventListener("click", () => { destravar(); dlg.showModal(); if (!Reconhecer) q.focus(); });
-  document.getElementById("leda-fechar").addEventListener("click", () => { som.pause(); dlg.close(); });
-  dlg.addEventListener("close", () => { if (ouvindo) ouvindo.abort(); som.pause(); });
+  const aviso = (msg, ms = 6000) => {
+    clearTimeout(toastTimer);
+    if (!msg) { toast.hidden = true; toast.textContent = ""; return; }
+    toast.textContent = msg;
+    toast.hidden = false;
+    toastTimer = setTimeout(() => { toast.hidden = true; }, ms);
+  };
 
-  async function perguntar(texto) {
-    if (!texto || ocupada) return;
-    ocupada = true;
-    fala.innerHTML = `<span class="q">Você: ${esc(texto)}</span>A Leda está pensando…`;
+  const estado = (st, label) => {
+    fab.dataset.state = st || "";
+    fab.setAttribute("aria-pressed", st === "listening" ? "true" : "false");
+    fabTxt.textContent = label || "Leda";
+  };
+
+  const audioCtx = () => {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  };
+
+  som.addEventListener("ended", () => { if (!gravador && !ocupada) estado("", "Leda"); });
+  som.addEventListener("error", () => { if (!gravador && !ocupada) estado("", "Leda"); });
+
+  fetch("/api/leda").then(r => r.json()).then(d => { wrap.hidden = !d.ativa; }).catch(() => {});
+  fab.addEventListener("click", () => {
+    if (gravador) { parar(); return; }
+    if (!som.paused && som.src && !som.src.startsWith("data:audio/wav;base64,UklGRkQD")) {
+      som.pause(); som.currentTime = 0; estado("", "Leda"); return;
+    }
+    if (ocupada) return;
+    aviso("");
+    destravar();
+    comecar();
+  });
+
+  function parar() { if (gravador && gravador.state !== "inactive") gravador.stop(); }
+
+  async function comecar() {
+    if (ocupada || gravador) return;
+    if (!seguro) {
+      aviso("O microfone precisa de uma ligação segura (https ou localhost).");
+      return;
+    }
+    destravar();
     try {
-      const r = await fetch("/api/leda", { method: "POST", headers: { "Content-Type": "application/json", "X-Minerador": "1" },
-                                           body: JSON.stringify({ pergunta: texto }) });
+      fluxo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      aviso(e && e.name === "NotAllowedError"
+        ? "Microfone bloqueado. Libere no cadeado da barra de endereço."
+        : "Não consegui abrir o microfone neste aparelho.");
+      return;
+    }
+    const tipos = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    const tipo = tipos.find(t => window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    try { gravador = tipo ? new MediaRecorder(fluxo, { mimeType: tipo }) : new MediaRecorder(fluxo); }
+    catch (e) {
+      fluxo.getTracks().forEach(t => t.stop()); fluxo = null;
+      aviso("Este navegador não consegue gravar áudio.");
+      return;
+    }
+
+    const pedacos = [];
+    gravador.ondataavailable = ev => { if (ev.data && ev.data.size) pedacos.push(ev.data); };
+    gravador.onstop = async () => {
+      cancelAnimationFrame(vigia);
+      if (fluxo) fluxo.getTracks().forEach(t => t.stop());
+      fluxo = null;
+      const blob = new Blob(pedacos, { type: gravador.mimeType || "audio/webm" });
+      gravador = null;
+      if (!blob.size) { estado("", "Leda"); aviso("Não ouvi nada. Toque em Leda e fale."); return; }
+      estado("busy", "Ouvindo…");
+      let wav = null;
+      try { wav = await paraWav(blob); } catch (_) { wav = null; }
+      if (wav) await enviarVoz(wav, "audio/wav");
+      else await enviarVoz(blob, blob.type || "audio/webm");
+    };
+
+    // Ouve sozinha: para ~1,1 s depois de você calar (ou aos 20 s, no máximo).
+    const analisador = audioCtx().createAnalyser();
+    analisador.fftSize = 1024;
+    audioCtx().createMediaStreamSource(fluxo).connect(analisador);
+    const dados = new Uint8Array(analisador.fftSize);
+    const inicio = performance.now();
+    let falou = false, silencioDesde = 0;
+    const passo = () => {
+      if (!gravador || gravador.state !== "recording") return;
+      analisador.getByteTimeDomainData(dados);
+      let pico = 0;
+      for (let i = 0; i < dados.length; i++) pico = Math.max(pico, Math.abs(dados[i] - 128));
+      const agora = performance.now();
+      if (pico > 8) { falou = true; silencioDesde = 0; }
+      else if (falou && !silencioDesde) silencioDesde = agora;
+      if ((falou && silencioDesde && agora - silencioDesde > 1100) || agora - inicio > 20000) { parar(); return; }
+      vigia = requestAnimationFrame(passo);
+    };
+
+    gravador.start();
+    estado("listening", "Ouvindo…");
+    vigia = requestAnimationFrame(passo);
+  }
+
+  async function enviarVoz(blob, mime) {
+    if (ocupada) return;
+    ocupada = true;
+    estado("busy", "Pensando…");
+    try {
+      const audio = await paraBase64(blob);
+      const r = await fetch("/api/leda/voz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Minerador": "1" },
+        body: JSON.stringify({ audio, mime }),
+      });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.detail || `Erro ${r.status}`);
-      fala.innerHTML = `<span class="q">Você: ${esc(texto)}</span>${esc(d.texto)}`;
-      if (d.audio) { som.src = "data:audio/wav;base64," + d.audio; som.play().catch(() => {}); }
+      if (d.audio) {
+        estado("speaking", "Falando…");
+        som.src = "data:audio/wav;base64," + d.audio;
+        som.play().catch(() => { estado("", "Leda"); aviso(d.texto, 10000); });
+      } else {
+        estado("", "Leda");
+        aviso(d.texto, 10000);
+      }
     } catch (e) {
-      fala.innerHTML = `<span class="q">Você: ${esc(texto)}</span>${esc(e.message === "Failed to fetch" ? "Sem conexão com o painel." : e.message)}`;
-    } finally { ocupada = false; q.value = ""; }
+      estado("", "Leda");
+      aviso(e.message === "Failed to fetch" ? "Sem conexão com o painel." : e.message);
+    } finally { ocupada = false; }
   }
-  form.addEventListener("submit", ev => { ev.preventDefault(); destravar(); perguntar(q.value.trim()); });
 
-  if (Reconhecer) {
-    mic.hidden = false;
-    mic.addEventListener("click", () => {
-      destravar();
-      if (ouvindo) { ouvindo.stop(); return; }
-      const rec = new Reconhecer();
-      rec.lang = "pt-BR"; rec.interimResults = true; rec.maxAlternatives = 1;
-      let final = "";
-      rec.onresult = ev => { final = [...ev.results].map(x => x[0].transcript).join(""); q.value = final; };
-      rec.onerror = ev => { if (ev.error === "not-allowed") fala.textContent = "O microfone foi bloqueado. Libere em Ajustes → Safari → Microfone, ou escreva a pergunta."; };
-      rec.onend = () => { ouvindo = null; mic.setAttribute("aria-pressed", "false"); if (final.trim()) perguntar(final.trim()); };
-      ouvindo = rec; mic.setAttribute("aria-pressed", "true"); fala.textContent = "Estou ouvindo…";
-      rec.start();
+  // Vira WAV 16 kHz mono: é o formato que o Gemini entende, venha a gravação em webm ou mp4.
+  async function paraWav(blob) {
+    const ac = audioCtx();
+    const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+    const n = buf.length, canais = buf.numberOfChannels;
+    const mono = new Float32Array(n);
+    for (let c = 0; c < canais; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < n; i++) mono[i] += d[i] / canais;
+    }
+    const taxa = 16000, fator = buf.sampleRate / taxa, tam = Math.max(1, Math.floor(n / fator));
+    const pcm = new Int16Array(tam);
+    for (let i = 0; i < tam; i++) {
+      const a = Math.floor(i * fator), b = Math.min(n, Math.floor((i + 1) * fator));
+      let soma = 0;
+      for (let j = a; j < b; j++) soma += mono[j];
+      const v = Math.max(-1, Math.min(1, soma / Math.max(1, b - a)));
+      pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+    }
+    const cab = new ArrayBuffer(44), dv = new DataView(cab);
+    const txt = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+    txt(0, "RIFF"); dv.setUint32(4, 36 + pcm.byteLength, true); txt(8, "WAVE");
+    txt(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, taxa, true); dv.setUint32(28, taxa * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    txt(36, "data"); dv.setUint32(40, pcm.byteLength, true);
+    return new Blob([cab, pcm.buffer], { type: "audio/wav" });
+  }
+
+  function paraBase64(blob) {
+    return new Promise((ok, erro) => {
+      const fr = new FileReader();
+      fr.onload = () => ok(String(fr.result).split(",")[1] || "");
+      fr.onerror = () => erro(fr.error);
+      fr.readAsDataURL(blob);
     });
   }
 }

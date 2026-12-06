@@ -112,3 +112,4 @@ api_key = ""
 # voice = "Leda"                       # outras: Laomedeia, Aoede, Sulafat, Achernar...
 # text_model = "gemini-flash-lite-latest"
 # tts_model = "gemini-3.8-flash-tts"
+# stt_model = "gemini-flash-lite-latest"  # modelo que transcreve o áudio do microfone (o lite é bem mais rápido)

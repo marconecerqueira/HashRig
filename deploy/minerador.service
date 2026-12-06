@@ -4,9 +4,11 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=pi
-WorkingDirectory=/home/pi/minerador
-ExecStart=/home/pi/minerador/.venv/bin/python -m minerador --config /home/pi/minerador/config.toml
+User=umbrel
+Group=umbrel
+WorkingDirectory=/home/umbrel/painel
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/umbrel/painel/.venv/bin/python -m minerador --config /home/umbrel/painel/config.toml
 Restart=always
 RestartSec=5
 

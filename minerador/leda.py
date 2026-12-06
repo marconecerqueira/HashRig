@@ -16,6 +16,10 @@ import httpx
 
 API = "https://generativelanguage.googleapis.com/v1beta/models"
 RESERVA = "gemini-flash-latest"          # modelo de texto usado se o principal falhar
+LIMITE_AUDIO = 8 * 1024 * 1024           # 8 MB: ~4 minutos de WAV 16 kHz; o front manda ~20 s
+_TIMEOUT_TEXTO = httpx.Timeout(25.0, connect=6.0)
+_TIMEOUT_STT = httpx.Timeout(20.0, connect=6.0)
+_TIMEOUT_TTS = httpx.Timeout(25.0, connect=6.0)
 
 STATUS = {"online": "funcionando", "warning": "com atenção", "offline": "parada", "idle": "sem aluguel",
           "sleeping": "dormindo", "unknown": "sem dados"}
@@ -28,7 +32,12 @@ PERSONA = (
     "Não dê conselhos de investimento. Arredonde os números e diga as unidades por extenso "
     "(terahashes por segundo, graus, watts, euros)."
 )
-ESTILO_VOZ = "Fale em português do Brasil, com um tom alegre, simpático e carinhoso: "
+
+TRANSCREVER = (
+    "Transcreva fielmente o que a pessoa falou neste áudio, em português. "
+    "Devolva só a transcrição, sem comentários, sem aspas e sem rótulos. "
+    "Se não houver fala compreensível, devolva uma resposta vazia."
+)
 
 
 class LedaError(Exception):
@@ -85,8 +94,10 @@ def pcm_para_wav(pcm: bytes, taxa: int = 24000) -> bytes:
 
 class Leda:
     def __init__(self, api_key: str, voice: str = "Leda", text_model: str = "gemini-flash-lite-latest",
-                 tts_model: str = "gemini-3.8-flash-tts", transport: httpx.AsyncBaseTransport | None = None):
+                 tts_model: str = "gemini-3.8-flash-tts", stt_model: str = "gemini-flash-lite-latest",
+                 transport: httpx.AsyncBaseTransport | None = None):
         self.api_key, self.voice, self.text_model, self.tts_model = api_key, voice, text_model, tts_model
+        self.stt_model = stt_model
         self.transport = transport                    # testes passam um transporte falso (sem rede)
         self._lock = asyncio.Lock()                   # uma pergunta por vez: o plano grátis tem limite por minuto
 
@@ -99,31 +110,60 @@ class Leda:
         r.raise_for_status()
         return r.json()
 
-    async def responder(self, pergunta: str, snap: dict) -> dict:
-        """Devolve {"texto": ..., "audio": WAV em base64 ou None (se só a voz falhar)}."""
+    async def _pedir_texto(self, client: httpx.AsyncClient, models: list[str], pedido: dict, erro_ocupado: str) -> str:
+        """Tenta o modelo principal e, só se houver erro HTTP/leitura, cai para o de reserva."""
+        for model in dict.fromkeys(models):
+            try:
+                d = await self._post(client, model, pedido)
+                partes = ((d.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+                return " ".join(p.get("text", "") for p in partes if p.get("text") and not p.get("thought")).strip()
+            except LedaError:
+                raise
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                raise LedaError("Sem conexão com o Google agora. Confira a internet e tente de novo.") from None
+            except (httpx.HTTPError, KeyError, IndexError):
+                continue
+        raise LedaError(erro_ocupado)
+
+    def _validar_audio(self, audio: bytes) -> None:
+        if not audio:
+            raise LedaError("Não chegou áudio nenhum. Toque no botão e fale de novo.")
+        if len(audio) > LIMITE_AUDIO:
+            raise LedaError("Esse áudio ficou longo demais. Fale em até uns vinte segundos.")
+
+    async def transcrever(self, audio: bytes, mime: str = "audio/wav") -> str:
+        """Transforma o áudio gravado no navegador em texto (Gemini escuta; o navegador não precisa saber ouvir)."""
+        self._validar_audio(audio)
+        pedido = {
+            "contents": [{"role": "user", "parts": [
+                {"inlineData": {"mimeType": mime or "audio/wav",
+                                "data": base64.b64encode(audio).decode()}},
+                {"text": TRANSCREVER},
+            ]}],
+            "generationConfig": {"temperature": 0},
+        }
+        async with self._lock, httpx.AsyncClient(timeout=_TIMEOUT_STT, transport=self.transport) as client:
+            texto = await self._pedir_texto(
+                client, [self.stt_model, self.text_model, RESERVA], pedido,
+                "Não consegui ouvir agora. Tenta falar de novo daqui a pouquinho.",
+            )
+            return texto.strip().strip('"').strip()
+
+    async def _gerar_resposta(self, contents: list[dict], snap: dict, vazio_msg: str) -> dict:
+        """Gera texto com base no snapshot do painel e sintetiza a voz em WAV."""
         pedido = {"systemInstruction": {"parts": [{"text": f"{PERSONA}\n\nDados do painel agora:\n{resumo(snap)}"}]},
-                  "contents": [{"role": "user", "parts": [{"text": pergunta}]}],
+                  "contents": contents,
                   "generationConfig": {"temperature": 0.7}}
-        async with self._lock, httpx.AsyncClient(timeout=30, transport=self.transport) as client:
-            texto = ""
-            # o Google às vezes fica sobrecarregado (503) num modelo: tenta o de reserva antes de desistir
-            for model in dict.fromkeys([self.text_model, RESERVA]):
-                try:
-                    d = await self._post(client, model, pedido)
-                    partes = d["candidates"][0]["content"]["parts"]
-                    texto = " ".join(p["text"] for p in partes if p.get("text") and not p.get("thought")).strip()
-                    break
-                except LedaError:
-                    raise
-                except (httpx.HTTPError, KeyError, IndexError):
-                    continue
-            else:
-                raise LedaError("O Google está ocupado agora. Tenta de novo daqui a pouquinho.")
+        async with self._lock, httpx.AsyncClient(timeout=_TIMEOUT_TEXTO, transport=self.transport) as client:
+            texto = await self._pedir_texto(
+                client, [self.text_model, RESERVA], pedido,
+                "O Google está ocupado agora. Tenta de novo daqui a pouquinho.",
+            )
             if not texto:
-                raise LedaError("Fiquei sem palavras desta vez. Pode perguntar de outro jeito?")
+                raise LedaError(vazio_msg)
             try:
                 v = await self._post(client, self.tts_model, {
-                    "contents": [{"parts": [{"text": ESTILO_VOZ + texto}]}],
+                    "contents": [{"parts": [{"text": texto}]}],
                     "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                         "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}},
                 })
@@ -132,3 +172,25 @@ class Leda:
             except (LedaError, httpx.HTTPError, KeyError, IndexError, ValueError):
                 audio = None                          # a resposta escrita ainda serve
             return {"texto": texto, "audio": audio}
+
+    async def responder(self, pergunta: str, snap: dict) -> dict:
+        """Devolve {"texto": ..., "audio": WAV em base64 ou None (se só a voz falhar)}."""
+        return await self._gerar_resposta(
+            [{"role": "user", "parts": [{"text": pergunta}]}],
+            snap,
+            "Fiquei sem palavras desta vez. Pode perguntar de outro jeito?",
+        )
+
+    async def responder_audio(self, audio: bytes, mime: str, snap: dict) -> dict:
+        """Ouve o áudio e já devolve a resposta falada em 2 chamadas (sem passo separado de transcrição)."""
+        self._validar_audio(audio)
+        contents = [{"role": "user", "parts": [
+            {"inlineData": {"mimeType": mime or "audio/wav",
+                            "data": base64.b64encode(audio).decode()}},
+            {"text": "Ouça o áudio do usuário e responda diretamente em português. Se não houver fala compreensível, devolva uma resposta vazia."},
+        ]}]
+        return await self._gerar_resposta(
+            contents,
+            snap,
+            "Não entendi. Pode falar de novo, mais pertinho do microfone?",
+        )

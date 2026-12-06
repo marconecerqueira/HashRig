@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
+import ipaddress
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -36,10 +39,30 @@ class LedaBody(BaseModel):
     pergunta: str = Field(min_length=1, max_length=500)
 
 
+class LedaVozBody(BaseModel):
+    audio: str = Field(min_length=1)                 # WAV em base64, gravado pelo navegador
+    mime: str = Field(default="audio/wav", max_length=64)
+
+
 class EventBody(BaseModel):
     ts: float
     key: str
     event: str
+
+
+# Tailscale entrega endereços na faixa CGNAT 100.64.0.0/10.
+_TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
+
+
+def acesso_permitido(host: str) -> bool:
+    """Libera o próprio Mac e a rede Tailscale; nega o resto (Wi-Fi, hotspot, internet)."""
+    if not host or host in {"testclient", "localhost"}:
+        return True  # sem IP de rede real: socket local ou cliente de teste
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip in _TAILSCALE
 
 
 def create_app(cfg: Config, start_collector: bool = True) -> FastAPI:
@@ -65,6 +88,18 @@ def create_app(cfg: Config, start_collector: bool = True) -> FastAPI:
 
     app = FastAPI(title="Painel de Controle", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
     app.state.collector = collector
+
+    # Acesso: só o próprio Mac e a rede Tailscale. O painel escuta em 0.0.0.0 para o
+    # telemóvel entrar pelo Tailscale; qualquer outro aparelho da rede Wi-Fi leva 403.
+    @app.middleware("http")
+    async def somente_local_e_tailscale(request: Request, call_next):
+        cliente = request.client.host if request.client else ""
+        if not acesso_permitido(cliente):
+            return JSONResponse(
+                {"detail": "Acesso restrito: use o Tailscale ou abra no próprio Mac."},
+                status_code=403,
+            )
+        return await call_next(request)
 
     # O painel não manda prazo de cache: sem isto o Safari mostrava o logo/ícones antigos.
     # "no-cache" = pode guardar, mas confere com o servidor antes de usar (resposta 304 é barata).
@@ -188,6 +223,40 @@ def create_app(cfg: Config, start_collector: bool = True) -> FastAPI:
             return await leda.responder(body.pergunta.strip(), collector.snapshot())
         except LedaError as e:
             raise HTTPException(status_code=502, detail=str(e)) from None
+
+    @app.post("/api/leda/voz")
+    async def leda_voz(body: LedaVozBody, request: Request) -> dict:
+        """Recebe o áudio gravado no navegador e devolve a resposta falada em um só fluxo."""
+        _guard(request)
+        if leda is None:
+            raise HTTPException(status_code=503, detail="A Leda ainda não tem chave: preencha [leda] api_key no config.toml.")
+        try:
+            audio = base64.b64decode(body.audio, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(status_code=422, detail="O áudio chegou corrompido. Tente falar de novo.") from None
+        try:
+            resposta = await leda.responder_audio(audio, body.mime, collector.snapshot())
+            return {"pergunta": "", **resposta}
+        except LedaError as e:
+            raise HTTPException(status_code=502, detail=str(e)) from None
+
+    @app.post("/api/leda/ouvir")
+    async def leda_ouvir(body: LedaVozBody, request: Request) -> dict:
+        """Só transcreve o áudio (~5 s): o front mostra o que entendeu enquanto a resposta é preparada."""
+        _guard(request)
+        if leda is None:
+            raise HTTPException(status_code=503, detail="A Leda ainda não tem chave: preencha [leda] api_key no config.toml.")
+        try:
+            audio = base64.b64decode(body.audio, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(status_code=422, detail="O áudio chegou corrompido. Tente falar de novo.") from None
+        try:
+            pergunta = await leda.transcrever(audio, body.mime)
+        except LedaError as e:
+            raise HTTPException(status_code=502, detail=str(e)) from None
+        if not pergunta:
+            raise HTTPException(status_code=502, detail="Não entendi. Pode falar de novo, mais pertinho do microfone?")
+        return {"pergunta": pergunta}
 
     @app.get("/api/health")
     async def health() -> dict:

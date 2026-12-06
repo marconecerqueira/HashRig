@@ -100,11 +100,16 @@ DAYS_PER_MONTH = 30
 def compute_own(*, avg_ths: float | None, avg_samples: int, current_ths: float | None,
                 power_w: float | None, power_source: str | None, tariff_eur_kwh: float | None,
                 fixed_eur_month: float | None, market: dict | None, fee_pct: float,
-                expected_ths: float | None) -> dict:
+                expected_ths: float | None, online: bool | None = None) -> dict:
     """Receita esperada × custo de energia de uma máquina própria, por dia (função pura).
 
     Receita = hashrate × hashprice × (1 − taxa da pool): o valor estatístico, sem sorte.
     Energia = potência × 24 h × tarifa, ou a taxa fixa mensal ÷ 30.
+
+    `online=False` (leitura diz que a máquina está parada) separa o **agora** do histórico:
+    com tarifa por kWh, `now_energy_eur_day` e `now_profit_eur_day` viram 0 — parada não
+    consome os watts nominais —, e `potential_energy_eur_day` guarda quanto custaria ligada.
+    Taxa fixa de hosting continua sendo cobrada mesmo parada (`energy_basis="fixo"`).
     """
     ths = avg_ths if avg_samples else current_ths
     out: dict = {"avg_ths": ths,
@@ -113,7 +118,8 @@ def compute_own(*, avg_ths: float | None, avg_samples: int, current_ths: float |
                  "coin": market["coin"] if market else None,
                  "kwh_day": None, "energy_eur_day": None, "energy_basis": None,
                  "revenue_coin_day": None, "revenue_eur_day": None,
-                 "profit_eur_day": None, "profit_eur_month": None, "note": None, "note_hint": None}
+                 "profit_eur_day": None, "profit_eur_month": None, "note": None, "note_hint": None,
+                 "online": online}
 
     if fixed_eur_month:
         out.update(energy_basis="fixo", energy_eur_day=fixed_eur_month / DAYS_PER_MONTH)
@@ -146,6 +152,22 @@ def compute_own(*, avg_ths: float | None, avg_samples: int, current_ths: float |
         out["expected_revenue_eur_day"] = revenue(expected_ths) * market["price_eur"]
         if out["energy_eur_day"] is not None:
             out["expected_profit_eur_day"] = out["expected_revenue_eur_day"] - out["energy_eur_day"]
+
+    # "agora" (leitura ao vivo) separado do histórico de 24 h.
+    out["potential_kwh_day"] = out["kwh_day"]
+    out["potential_energy_eur_day"] = out["energy_eur_day"]
+    if online is False:
+        # parada: não rende; com tarifa por kWh também não consome os watts nominais.
+        # taxa fixa de hosting continua sendo cobrada (energy_basis == "fixo").
+        now_kwh = 0.0 if out["energy_basis"] == "tarifa" else out["kwh_day"]
+        now_energy = 0.0 if out["energy_basis"] == "tarifa" else out["energy_eur_day"]
+        out.update(now_kwh_day=now_kwh, now_energy_eur_day=now_energy,
+                   now_revenue_eur_day=0.0,
+                   now_profit_eur_day=(0.0 - now_energy) if now_energy is not None else 0.0)
+    else:
+        out.update(now_kwh_day=out["kwh_day"], now_energy_eur_day=out["energy_eur_day"],
+                   now_revenue_eur_day=out["revenue_eur_day"],
+                   now_profit_eur_day=out["profit_eur_day"])
     return out
 
 

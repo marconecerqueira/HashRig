@@ -1,0 +1,15 @@
+[Unit]
+Description=Painel de Controle (painel remoto de mineradores)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/umbrel/painel
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/umbrel/painel/.venv/bin/python -m minerador --config /home/umbrel/painel/config.toml
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

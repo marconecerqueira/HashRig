@@ -13,3 +13,6 @@ minerador.log
 
 # app de barra de menu (gerado por macos/build.sh)
 macos/build/
+
+# artefatos de build do Python/py2app
+build/

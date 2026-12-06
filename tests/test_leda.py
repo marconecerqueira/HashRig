@@ -73,6 +73,7 @@ def test_responder_texto_e_voz():
     assert "gemini-flash-lite-latest" in p1 and "Antminer S19j XP" in c1["systemInstruction"]["parts"][0]["text"]
     assert c1["contents"][0]["parts"][0]["text"] == "Como está a S19?" and k1 == "chave-teste"
     assert "tts" in p2 and c2["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Leda"
+    assert c2["contents"][0]["parts"][0]["text"] == "A S19 está ótima, a 68 graus!"
 
 
 def test_sem_voz_ainda_responde_por_escrito():
@@ -92,7 +93,7 @@ def test_config_e_endereco(tmp_path):
     assert sem.leda is None
     com = parse_config({"server": {"db_path": str(tmp_path / "b.db")}, "leda": {"api_key": " xyz "}})
     assert com.leda == {"api_key": "xyz", "voice": "Leda", "text_model": "gemini-flash-lite-latest",
-                        "tts_model": "gemini-3.8-flash-tts"}
+                        "tts_model": "gemini-3.8-flash-tts", "stt_model": "gemini-flash-lite-latest"}
     with TestClient(create_app(sem, start_collector=False)) as c:
         assert c.get("/api/leda").json() == {"ativa": False}
         assert c.post("/api/leda", json={"pergunta": "oi"}).status_code == 403          # sem X-Minerador
@@ -100,6 +101,41 @@ def test_config_e_endereco(tmp_path):
     with TestClient(create_app(com, start_collector=False)) as c:
         assert c.get("/api/leda").json() == {"ativa": True}
         assert c.post("/api/leda", json={"pergunta": ""}, headers={"X-Minerador": "1"}).status_code == 422
+        # áudio corrompido é recusado antes de gastar chamada no Google
+        ruim = c.post("/api/leda/voz", json={"audio": "não é base64!", "mime": "audio/wav"},
+                      headers={"X-Minerador": "1"})
+        assert ruim.status_code == 422
+        assert c.post("/api/leda/ouvir", json={"audio": "não é base64!"},
+                      headers={"X-Minerador": "1"}).status_code == 422
+    with TestClient(create_app(sem, start_collector=False)) as c:
+        assert c.post("/api/leda/voz", json={"audio": "AAAA"}, headers={"X-Minerador": "1"}).status_code == 503
+        assert c.post("/api/leda/voz", json={"audio": "AAAA"}).status_code == 403
+        assert c.post("/api/leda/ouvir", json={"audio": "AAAA"}, headers={"X-Minerador": "1"}).status_code == 503
+        assert c.post("/api/leda/ouvir", json={"audio": "AAAA"}).status_code == 403
+
+
+def test_transcrever_manda_o_audio_para_o_gemini():
+    visto = {}
+
+    def handler(req):
+        corpo = json.loads(req.content)
+        visto["modelo"] = req.url.path
+        visto["partes"] = corpo["contents"][0]["parts"]
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [
+            {"text": '  "Como está a S19?"  '}]}}]})
+
+    out = asyncio.run(Leda("k", transport=httpx.MockTransport(handler)).transcrever(b"RIFFxxxx", "audio/wav"))
+    assert out == "Como está a S19?"
+    assert "gemini-flash-lite-latest" in visto["modelo"]
+    assert visto["partes"][0]["inlineData"]["mimeType"] == "audio/wav"
+    assert base64.b64decode(visto["partes"][0]["inlineData"]["data"]) == b"RIFFxxxx"
+
+
+def test_transcrever_recusa_audio_vazio_ou_grande():
+    with pytest.raises(LedaError, match="áudio"):
+        asyncio.run(Leda("k").transcrever(b""))
+    with pytest.raises(LedaError, match="longo"):
+        asyncio.run(Leda("k").transcrever(b"x" * (8 * 1024 * 1024 + 1)))
 
 
 def test_modelo_ocupado_usa_a_reserva():
@@ -114,3 +150,23 @@ def test_modelo_ocupado_usa_a_reserva():
         return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "Oi!"}]}}]})
     out = asyncio.run(Leda("k", transport=httpx.MockTransport(handler)).responder("oi", SNAP))
     assert out["texto"] == "Oi!" and "lite" in vistos[0] and "gemini-flash-latest" in vistos[1]
+
+
+def test_responder_audio_em_duas_chamadas_e_falha_rapida_sem_rede():
+    transporte, pedidos = _google()
+    out = asyncio.run(Leda("chave-teste", transport=transporte).responder_audio(b"RIFFxxxx", "audio/wav", SNAP))
+    assert out["texto"] == "A S19 está ótima, a 68 graus!"
+    assert base64.b64decode(out["audio"])[:4] == b"RIFF"
+    assert len(pedidos) == 2
+    assert "inlineData" in pedidos[0][1]["contents"][0]["parts"][0]
+    assert "tts" in pedidos[1][0]
+
+    tentativas = []
+
+    def sem_rede(req):
+        tentativas.append(req.url.path)
+        raise httpx.ConnectTimeout("timeout")
+
+    with pytest.raises(LedaError, match="Sem conexão"):
+        asyncio.run(Leda("k", transport=httpx.MockTransport(sem_rede)).responder_audio(b"RIFFxxxx", "audio/wav", SNAP))
+    assert len(tentativas) == 1

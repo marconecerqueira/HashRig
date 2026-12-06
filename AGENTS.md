@@ -1,6 +1,14 @@
 # AGENTS.md
 
-Painel de Controle: um único processo FastAPI (pacote `minerador`) que coleta mineradores Bitcoin (LuxOS/AxeOS/pools), grava em SQLite e serve o painel web. O `CLAUDE.md` é a referência detalhada de arquitetura e regras de negócio; leia-o antes de mexer em collector, alertas, finanças ou front-end.
+Painel de Controle: um único processo FastAPI (pacote `minerador`) que coleta mineradores Bitcoin (LuxOS/AxeOS/pools), grava em SQLite e serve o painel web. O `CLAUDE.md` é a referência detalhada de arquitetura e regras de negócio; o `DESIGN.md` é a referência de visual e acessibilidade. Leia o `CLAUDE.md` antes de mexer em collector, alertas, finanças ou front-end.
+
+## Design (leia antes do front-end)
+
+- **`DESIGN.md`** é a fonte única das regras visuais: cores/tokens, tipografia, componentes, acessibilidade, movimento e checklist.
+- Antes de alterar `minerador/static/index.html`, leia ao menos as seções **2 (cores)**, **5 (a11y)** e **8 (checklist)**.
+- Use as variáveis de `:root` (claro e escuro). Não invente cor, fonte, sombra ou animação; se a decisão mudar, atualize o `DESIGN.md` no mesmo commit.
+- Skills de design/front-end disponíveis e quando usar cada uma: `docs/agents/design-frontend.md`.
+- Validação mínima: `.venv/bin/pytest -q` e Lighthouse do painel com acessibilidade, boas práticas e SEO em **1,00**.
 
 ## Comandos
 

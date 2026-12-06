@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Design
+
+Regras de visual, tokens, acessibilidade e checklist ficam em **`DESIGN.md`** (raiz). Leia antes de alterar `minerador/static/index.html`. Em conflito com `design-system/painel-de-controle/MASTER.md` (artefato da skill), vale o `DESIGN.md`.
+
 ## Idioma
 
 O usuário fala português. Responda em PT-BR, e mantenha textos da interface, logs, docstrings e mensagens de commit em português, como no resto do código. O nome visível do app é **"Painel de Controle"**; o pacote Python continua `minerador`.
@@ -25,7 +29,7 @@ No Mac do usuário o painel real roda pelo **launchd** (`local.painel-de-control
 
 ## Arquitetura
 
-Um único processo FastAPI (`app.create_app`) faz duas coisas: roda o laço de coleta como task asyncio no `lifespan` e serve a API JSON junto com o painel estático. Ele escuta só em `127.0.0.1`; o acesso remoto é por `tailscale serve`. LuxOS e AxeOS não têm senha, então o painel nunca deve ficar exposto na LAN.
+Um único processo FastAPI (`app.create_app`) faz duas coisas: roda o laço de coleta como task asyncio no `lifespan` e serve a API JSON junto com o painel estático. Ele escuta em `0.0.0.0` para o telemóvel entrar pelo Tailscale, mas o middleware `somente_local_e_tailscale` só aceita o próprio Mac (`127.0.0.1`/`::1`) e a faixa do Tailscale (`100.64.0.0/10`); qualquer outro IP da LAN recebe **403**. LuxOS e AxeOS não têm senha, então o painel nunca deve ficar exposto na LAN.
 
 Fluxo de dados:
 
@@ -46,7 +50,7 @@ Fluxo de dados:
   - Avisos de finanças: `note` em português simples + `note_hint` com a chave do config. Na tela aparecem como `.todo` (pendência), não `.err`.
   - Na tela, as finanças abrem com uma **frase de veredito** (`financeVerdict`, `rentalVerdict`): ganha/perde quanto e por quê (tarifa × ponto de empate), logo abaixo do cabeçalho do cartão. Máquina offline mostra "Agora" = só a energia (`nowProfit`), com a média de 24 h ao lado. O topo começa pelo dinheiro (`moneyTop`): "<Mês> até hoje (estimativa)" em destaque (média de 24 h × dias do mês + aluguéis do mês) e a linha viva `nowLine` ("Agora perdendo X € por dia — <máquina> parada"). Hashrate, máquinas ativas, potência e eficiência ficam menores, embaixo (`.stats`). O total de sempre dos aluguéis fica só na lista "Aluguéis terminados". Cada gaveta do rack mostra o €/dia. Os valores usam o formato pt-PT ("0,30 €"). Os detalhes do aluguel ficam num `<details data-keep>`, que continua aberto quando a lista é redesenhada.
 - **`control.py`** (Fase 4) envia comandos às máquinas. No LuxOS: `logon` → comando → `logoff`, com **uma sessão por vez**. No AxeOS: só valores seguros vindos de `/api/system/asic`. Há um lock por máquina no `Collector`. Nunca foi testado contra hardware real, só no simulador.
-- **`leda.py`** (`Leda`): assistente de voz. `POST /api/leda` {pergunta} (com X-Minerador) → Gemini texto (`gemini-flash-lite-latest`, reserva `gemini-flash-latest` em caso de 503) com `PERSONA` + `resumo(snapshot)` (máquinas, temperaturas, alertas, finanças; **nunca** endereços, IPs ou pool_url) → Gemini TTS voz "Leda" → WAV em base64. `GET /api/leda` diz se está ativa. Chave em `[leda] api_key` no config.toml (vazio = desligada, o botão some). Plano grátis com limite por minuto: um `asyncio.Lock` serializa e o 429 vira frase amigável. No front, o botão flutuante `.leda-fab` abre o `dialog#leda-dlg`: reconhecimento de voz do navegador (pt-BR) quando existe, senão só o campo de texto (o teclado do iPhone dita). O `<audio>` é "destravado" com um WAV de silêncio no toque, porque o iOS só deixa tocar som depois de um gesto.
+- **`leda.py`** (`Leda`): assistente de voz. `POST /api/leda` {pergunta} (com X-Minerador) → Gemini texto (`gemini-flash-lite-latest`, reserva `gemini-flash-latest` em caso de 503) com `PERSONA` + `resumo(snapshot)` (máquinas, temperaturas, alertas, finanças; **nunca** endereços, IPs ou pool_url) → Gemini TTS voz "Leda" → WAV em base64. `POST /api/leda/ouvir` {audio, mime} recebe o áudio gravado no navegador (WAV 16 kHz mono em base64) e só transcreve com `gemini-flash-lite-latest` (`stt_model`; o `gemini-flash-latest` levava ~1 min, o lite leva ~5 s), para o front mostrar logo o que entendeu; `POST /api/leda/voz` faz transcrição + resposta em uma chamada. `GET /api/leda` diz se está ativa. Chave em `[leda] api_key` no config.toml (vazio = desligada, o botão some). Plano grátis com limite por minuto: um `asyncio.Lock` serializa e o 429 vira frase amigável. No front, o botão flutuante `.leda-fab` abre o `dialog#leda-dlg`: o microfone grava com `MediaRecorder`, o JS converte para WAV 16 kHz mono e manda para o servidor; para sozinho ~1,1 s depois do silêncio (máx. 20 s). Assim funciona no iPhone, onde o `SpeechRecognition` do Safari não existe. **O microfone só funciona em página segura**: no telemóvel, entrar por `https://macbook-air.tail9440cf.ts.net:8443` (`tailscale serve --https=8443`), não pelo IP `http://100.x`. O `<audio>` é "destravado" com um WAV de silêncio no toque, porque o iOS só deixa tocar som depois de um gesto.
 - **`blocks.py`** (`BlockFeed`) alimenta a seção "Blocos encontrados" (filtros `rede`, `minhas`, `solo`, `pool:<slug>`). Ela junta mempool.space, os blocos da defisurfers e os da Hash Commander, com cache por TTL. Os blocos pendentes (fila do mempool) só vêm na visão `rede`.
 
 Todos os endpoints `POST` exigem o cabeçalho `X-Minerador: 1`, que funciona como proteção CSRF via CORS. O front-end e o app de barra de menu já o enviam.
@@ -93,3 +97,17 @@ Visual do cartão:
 - O repositório é **público** no GitHub. Nunca commite endereços de carteira reais, IPs, tokens ou o `config.toml`. Testes e o `config.demo.toml` usam endereços fictícios.
 - `deploy/windows/`, `docs/instalacao-windows.md`, `.gitattributes`, `tests/test_config_arquivo.py` e as mudanças em `README.md`/`config.py` (tolerância a BOM) são trabalho do Windows **em espera e não commitado**. Não commite nem retome sem o usuário pedir.
 - `deploy/minerador.service` e `docs/instalacao-pi.md` são específicos do Raspberry Pi (`User=pi`, `/home/pi/minerador`).
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues of `marconecerqueira/Painel-de-Controle`, via `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five standard labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the repo root and ADRs in `docs/adr/`. See `docs/agents/domain.md`.

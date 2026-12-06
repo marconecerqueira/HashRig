@@ -218,7 +218,8 @@ def parse_config(raw: dict, base_dir: Path | None = None) -> Config:
     leda_key = str(ld.get("api_key") or "").strip()
     leda = {"api_key": leda_key, "voice": str(ld.get("voice") or "Leda"),
             "text_model": str(ld.get("text_model") or "gemini-flash-lite-latest"),
-            "tts_model": str(ld.get("tts_model") or "gemini-3.8-flash-tts")} if leda_key else None
+            "tts_model": str(ld.get("tts_model") or "gemini-3.8-flash-tts"),
+            "stt_model": str(ld.get("stt_model") or "gemini-flash-lite-latest")} if leda_key else None
 
     return Config(
         host=server.get("host", "127.0.0.1"),

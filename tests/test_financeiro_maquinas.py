@@ -140,3 +140,24 @@ def test_collector_own_finance_against_simulator(tmp_path):
 def test_tariff_goes_with_the_result_for_the_why_sentence():
     assert own()["tariff_eur_kwh"] == 0.14                      # a tela compara com o ponto de empate
     assert "tariff_eur_kwh" not in own(fixed_eur_month=30.0)     # taxa fixa: não há tarifa por kWh
+
+
+def test_offline_machine_does_not_spend_energy_now():
+    r = own(online=False)
+    assert r["energy_eur_day"] > 0                                # histórico de 24 h continua
+    assert r["potential_energy_eur_day"] == pytest.approx(r["energy_eur_day"])
+    assert r["now_energy_eur_day"] == 0 and r["now_kwh_day"] == 0
+    assert r["now_revenue_eur_day"] == 0 and r["now_profit_eur_day"] == 0
+
+
+def test_offline_with_fixed_hosting_still_pays_the_fee():
+    r = own(online=False, fixed_eur_month=90.0, tariff_eur_kwh=None)
+    assert r["energy_basis"] == "fixo"
+    assert r["now_energy_eur_day"] == pytest.approx(3.0)
+    assert r["now_profit_eur_day"] == pytest.approx(-3.0)
+
+
+def test_online_keeps_now_equal_to_history():
+    r = own(online=True)
+    assert r["now_energy_eur_day"] == pytest.approx(r["energy_eur_day"])
+    assert r["now_profit_eur_day"] == pytest.approx(r["profit_eur_day"])

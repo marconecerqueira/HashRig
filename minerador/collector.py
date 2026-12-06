@@ -268,11 +268,15 @@ class Collector:
             power, source = None, None
             if m.type in POOL_SIDE_TYPES:
                 avg, n = await self.db.worker_mean(m.pool, m.worker, since) if m.pool else (None, 0)
-                pw = self._pool_worker(m, None, self._fresh_pool(m.pool, now))
+                pr = self._fresh_pool(m.pool, now)
+                pw = self._pool_worker(m, None, pr)
                 current = pw.hashrate_ths if pw and pw.online else None
+                # worker ausente com a pool no ar = parada (mesma regra do status); pool fora = desconhecido
+                online = (bool(pw.online) if pw else False) if pr is not None else None
             else:
                 avg, power, n = await self.db.miner_means(m.id, since)
                 current = local.hashrate_ths if local and local.online else None
+                online = bool(local.online) if local else None
                 if power is not None:
                     source = "estimado pelo firmware" if local and local.power_measured is False else "medido"
             if power is None and m.power_w:
@@ -283,7 +287,7 @@ class Collector:
             self.own_finance[m.id] = compute_own(
                 avg_ths=avg, avg_samples=n, current_ths=current, power_w=power, power_source=source,
                 tariff_eur_kwh=self.cfg.energy_eur_kwh, fixed_eur_month=m.energy_eur_month,
-                market=market, fee_pct=fee, expected_ths=m.expected_ths)
+                market=market, fee_pct=fee, expected_ths=m.expected_ths, online=online)
 
     async def _rentals_finance(self, btc: dict | None, now: float) -> None:
         rentals = [m for m in self.cfg.miners if m.type == "rental" and m.cost_btc and m.rental_hours]
