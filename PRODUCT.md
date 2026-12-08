@@ -43,7 +43,7 @@ Tudo é calculado para as máquinas e os custos deste usuário, não para um min
   - MacBook Air 2020 Intel com 8 GB, pelo Safari "Adicionar ao Dock", que fica sem memória com facilidade;
   - iPhone 12, pela Tailscale;
   - app de barra de menu no Mac (SwiftUI), que mostra o hashrate ao lado do relógio.
-- **Onde o servidor roda:** hoje o painel roda no próprio Mac (launchd + `tailscale serve`). Foi comprado um Raspberry Pi 5 de 8 GB (nov/2026) para virar o servidor 24 h.
+- **Onde o servidor roda:** desde 05/12/2026 o painel roda num Raspberry Pi 5 de 8 GB, no umbrelOS, em container Docker (`painel`, `--network host`, `--restart unless-stopped`), acessado pela Tailscale. O Mac deixou de hospedar o painel; continua servindo de apoio para desenvolver e testar uma prévia local.
 - **Ferramentas externas que ele também usa:** MiningRigRentals, os sites das pools, mempool.space e o Telegram.
 
 ## Capabilities and Constraints
@@ -51,18 +51,21 @@ Tudo é calculado para as máquinas e os custos deste usuário, não para um min
 **O que o painel já faz:**
 
 - status em tempo real das máquinas, juntando a leitura local com o worker na pool, com tolerância a falhas passageiras das APIs;
+- rack no topo com as máquinas em "bays" (LED, nome, hashrate, barra) — e dentro do mesmo cartão do rack, o tempo de cada máquina (o cartão do tempo separado foi removido);
 - gráfico de hashrate de 24 h, 3 d, 7 d e 30 d em **linhas**. O usuário testou velas e rejeitou;
 - alertas pelo Telegram. No painel, os alertas ativos aparecem **só no aviso do topo**, cada um com ×. A lista e o histórico de alertas foram removidos a pedido do usuário;
 - finanças:
   - máquinas próprias: receita esperada × energia, com a tarifa do hosting configurável, hoje 0,14 €/kWh;
+  - uma máquina **desligada que continua pagando hospedagem** aparece como 0,00 € de energia hoje, com a linha "se ligada: X €/dia" ao lado. A taxa fixa do hosting continua contando como custo. Nada de inventar consumo de uma máquina parada;
   - aluguéis: custo × valor esperado × chance de bloco solo;
+  - aviso 🎉 de novo recorde quando um número bate o melhor resultado guardado;
 - blocos encontrados, com os filtros Rede, Minhas pools, Solo e pequenas, e qualquer pool;
 - seção Mempool, com taxa mínima, memória e não confirmadas. O Goggles e o gráfico de transações recebidas foram removidos a pedido do usuário;
 - controle remoto: perfil, dormir/acordar e reiniciar no LuxOS; frequência e voltagem seguras no AxeOS. **Nunca foi testado contra hardware real.**
 
 **Restrições técnicas:**
 
-- escuta só em `127.0.0.1`; o acesso remoto é só pela Tailscale. LuxOS e AxeOS não têm senha, então o painel nunca pode ficar exposto na rede local;
+- no Mac, escuta só em `127.0.0.1`. No Pi o container usa `--network host` e escuta `0.0.0.0:8080`, alcançável na rede local e pela Tailscale — a rede local tem de ser de confiança e a porta nunca pode ser aberta no roteador. O acesso remoto continua sendo só pela Tailscale. LuxOS e AxeOS não têm senha, então o painel nunca pode ficar exposto na internet;
 - front-end de arquivo único (`minerador/static/index.html`, HTML + CSS + JS puro, sem framework e sem build);
 - desempenho é requisito. A máquina do usuário tem pouca RAM: as animações devem ser baratas, parar fora da tela e respeitar o "modo leve";
 - interface, logs e mensagens sempre em português;
