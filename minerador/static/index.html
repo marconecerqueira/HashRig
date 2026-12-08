@@ -114,7 +114,7 @@
   /* topo: primeiro a resposta em dinheiro (mês + agora), depois os números técnicos, menores */
   .totals { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; text-align: right; }
   .totals div { min-width: 0; }
-  .totals .k { font-size: 12.5px; color: var(--silk-2); }
+  .totals .k { font-size: 12.5px; color: var(--silk-2); white-space: nowrap; }
   .totals .v { font: 600 26px/1.05 var(--cond); }
   .totals .v small { font: 500 15px var(--cond); color: var(--silk-2); margin-left: 3px; }
   .totals .money .v { font-size: 34px; }
@@ -122,13 +122,18 @@
   .totals .now { font: 500 14px/1.4 var(--text); color: var(--silk); margin-top: 8px; }
   .totals .now b { font-weight: 600; }
   .totals .nb { white-space: nowrap; }      /* "aluguéis do mês −0,27 €" não se parte no meio */
-  .totals .stats { display: flex; gap: 22px; flex-wrap: wrap; justify-content: flex-end; }
+  .totals .stats { display: grid; grid-template-columns: repeat(2, auto); gap: 8px 22px; justify-content: end; }
   .totals .stats .v { font-size: 18px; }
   .totals .stats .v small { font-size: 13px; }
   .totals .v.gain, .totals .now b.gain, .bay-money.gain { color: var(--good-text); }
   .totals .v.loss, .totals .now b.loss, .bay-money.loss { color: var(--loss-text); }
 
-  .bays { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; }
+  .bays { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .bays > * { flex: 1 1 150px; }
+  /* gavetas: a última linha estica até preencher, em vez de deixar um buraco à direita */
+  @media (max-width: 859px) { .bays > * { flex: 1 1 calc(33.333% - 6px); } }
+  @media (max-width: 560px) { .bays > * { flex: 1 1 calc(50% - 4px); } }
+  @media (max-width: 380px) { .bays > * { flex: 1 1 100%; } }
   .bay { display: block; color: inherit; border-radius: 10px; padding: 10px 12px 11px; box-shadow: inset 0 0 0 1px var(--hair); min-width: 0; transition: box-shadow .18s ease, transform .18s ease; }
   .bay:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--muted); transform: translateY(-1px); }
   .bay-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; min-width: 0; }
@@ -368,6 +373,12 @@
 
   /* corpo: coluna principal + ventoinha/temperatura + ASIC */
   .nq2-grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px 280px; gap: 14px; margin-top: 8px; align-items: stretch; min-height: 420px; }
+  /* sem leitura local (só pool): uma coluna, sem altura mínima — o cartão fica curto e sem vazio */
+  .mcard.nq2.nolocal .nq2-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  /* sem gráfico (painel acabou de arrancar ou máquina sem histórico): etiquetas em linha,
+     em vez de uma pilha estreita com um vão enorme ao lado */
+  .mcard.nq2.nolocal .nq2-mid, .mcard.nq2.nochart .nq2-mid { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .mcard.nq2.nolocal .nq2-tags, .mcard.nq2.nochart .nq2-tags { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .nq2-main { min-width: 0; display: flex; flex-direction: column; }
 
   .nq2-mid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 4px; flex: 1 1 auto; }
@@ -515,7 +526,7 @@
   .mcard > .metrics .metric.critical .v { color: var(--loss-text); }
 
   .rent { margin-top: 14px; padding: 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, var(--hair)); }
-  .rent-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .rent-head { display: flex; justify-content: flex-start; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; }
   .rent-head b { font: 600 16px var(--cond); }
   .rent-head span { font-size: 13px; color: var(--ink-2); }
   .rent .metrics { margin-top: 10px; }
@@ -764,7 +775,7 @@
     .wx { grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1fr); }
     .wx-globe { width: 104px; grid-row: span 1; }
     .wx-stats { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .wx-stats div { border-bottom: 0; padding-bottom: 0; }
+    .wx-stats div { border-bottom: 0; padding-bottom: 0; justify-content: flex-start; gap: 10px; }
   }
   @media (max-width: 640px) {
     .wx { grid-template-columns: 88px minmax(0, 1fr); padding: 12px 14px; gap: 10px 14px; }
@@ -780,10 +791,10 @@
   .rack-wx .wx { width: 100%; margin-top: 0; border-radius: 12px; }
   @media (min-width: 900px) {
     .rack-wx .wx { padding: 10px 14px; gap: 6px 16px;
-      grid-template-columns: 70px minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1fr); }
+      grid-template-columns: 70px minmax(0, 1.15fr) minmax(0, .7fr) minmax(0, 1fr); }
     .rack-wx .wx-globe { width: 70px; }
     .rack-wx .wx-time { font-size: 26px; } .rack-wx .wx-time small { font-size: 14px; }
-    .rack-wx .wx-date { margin-top: 4px; font-size: 12.5px; }
+    .rack-wx .wx-date { margin-top: 4px; font-size: 12px; }
     .rack-wx .wx-place { margin-top: 4px; font-size: 12.5px; }
     .rack-wx .wx-place svg { width: 14px; height: 14px; }
     .rack-wx .wx-now { gap: 10px; }
@@ -795,6 +806,13 @@
     .rack-wx .wx-stats dt { font-size: 12px; gap: 6px; } .rack-wx .wx-stats dt svg { width: 14px; height: 14px; }
     .rack-wx .wx-stats dd { font-size: 15px; } .rack-wx .wx-stats dd small { font-size: 11px; }
     .rack-wx .wx-note { margin-top: 0; font-size: 10.5px; opacity: .85; }
+  }
+
+  /* larguras médias (portátil pequeno, tablet deitado): em vez de deixar os números técnicos
+     sozinhos numa segunda linha à esquerda, o tempo ocupa a linha toda e a marca fica com eles */
+  @media (min-width: 821px) and (max-width: 1100px) {
+    .rack-wx { flex: 1 1 100%; order: 3; }
+    .totals { margin-left: auto; }
   }
 
   /* ---------------- blocos */
@@ -1008,6 +1026,11 @@
   button, input, select, textarea { max-width: 100%; }
   .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
   .scroll > table { min-width: 560px; }
+  /* a lista de workers dos pools tem 4 colunas curtas: encolhe em vez de rolar para o lado */
+  .scroll > table.workers { min-width: 0; }
+  .scroll > table.workers th, .scroll > table.workers td.num { white-space: nowrap; }
+  .scroll > table.workers td { padding-left: 0; padding-right: 0; }
+  .scroll > table.workers td + td, .scroll > table.workers th + th { padding-left: 10px; }
 
   .rack { border-radius: clamp(14px, 1.8vw, 22px); padding: clamp(14px, 1.8vw, 22px); }
   .rack-top { align-items: flex-start; }
@@ -1052,7 +1075,7 @@
   .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
   .facts { grid-template-columns: minmax(6rem, auto) minmax(0, 1fr); }
   .rent-head { flex-wrap: wrap; }
-  .fin .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+  .fin .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); max-width: 780px; }
 
   @media (max-width: 820px) {
     .rack-top { flex-direction: column; align-items: stretch; }
@@ -1085,7 +1108,6 @@
   }
 
   @media (max-width: 420px) {
-    .bays { grid-template-columns: minmax(0, 1fr); }
     .nq2-tile { padding: 10px; }
     .nq2-row { font-size: 12px; }
     .nq2-row b { font-size: 12.5px; }
@@ -1403,6 +1425,9 @@ function sparkSvg(id) {                // hashrate da máquina no período do gr
   for (const [t, v] of s.points) { const k = Math.min(N - 1, Math.max(0, Math.floor((t - x0) / span))); sum[k] += v; cnt[k]++; }
   const val = sum.map((v, k) => cnt[k] ? v / cnt[k] : null);
   if (val.filter(v => v != null && v > 0).length < 2) return "";   // sem histórico útil não vira gráfico: evita caixa vazia no card
+  // dado só no fim do período (painel acabou de arrancar) viraria um traço solto na borda
+  const comDado = val.map((v, k) => v != null ? k : -1).filter(k => k >= 0);
+  if (comDado.length < 2 || comDado[comDado.length - 1] - comDado[0] < N * .15) return "";
   const max = Math.max(...val.filter(v => v != null)) * 1.15 || 1;
   const Y = v => (H - 2 - v / max * (H - 6)).toFixed(1);
   let line = "", area = "", seg = [];
@@ -1541,7 +1566,9 @@ function machineCard(m, t) {          // visor do NERDQaxe com as cores do paine
     `<span>média 24 h <b>${av} ${au}</b></span></div>`;
 
   const cardLabel = `${esc(m.name)}, ${liveLabel.toLowerCase()}, ${ths != null ? `${hv} ${hu}` : "sem leitura de hashrate"}`;
-  return `<article class="card mcard nq2" id="m-${esc(m.id)}" style="--t: ${t}" aria-label="${cardLabel}">
+  // máquina que só existe na pool (NerdMiner, aluguel): sem leitura local não há ventoinha,
+  // temperatura nem ASIC para mostrar — os blocos vazios só faziam volume.
+  return `<article class="card mcard nq2${L ? "" : " nolocal"}${chart ? "" : " nochart"}" id="m-${esc(m.id)}" style="--t: ${t}" aria-label="${cardLabel}">
     <div class="nq2-top">
       <span class="nq2-live${liveCls}" aria-label="Status: ${liveLabel}" role="status"><i aria-hidden="true"></i>${liveLabel}</span>
       <span class="nq2-top-right">${control}<span class="nq2-sig">${NQ2_SIGNAL}<span>${esc(worker)}</span></span></span>
@@ -1563,8 +1590,7 @@ function machineCard(m, t) {          // visor do NERDQaxe com as cores do paine
         <div class="nq2-hash"><b>${hv}</b><small>${hu}</small>${pulse(ths)}</div>
         ${bar}${foot}
       </div>
-      <div class="nq2-side">${fanTile}${tempTile}</div>
-      ${asicTile}
+      ${L ? `<div class="nq2-side">${fanTile}${tempTile}</div>${asicTile}` : ""}
     </div>
     ${m.finance ? financeBlock(m.finance, m.status) : ""}
     ${m.local_at ? stampOf(m.local_at) : ""}
@@ -1668,7 +1694,7 @@ function poolCard(p) {
       ${pill(p.ok ? "online" : "offline")}</div>
     ${p.error ? `<div class="err">${esc(p.error)}</div>` : ""}
     <div class="metrics">${metric("Hashrate", hr(p.hashrate_ths))}${metric("Melhor dificuldade", compact(p.best_diff))}${extra}</div>
-    ${rows ? `<div class="scroll"><table><thead><tr><th scope="col">Worker</th><th scope="col" class="num">Hashrate</th><th scope="col" class="num">Melhor dif.</th><th scope="col" class="num">Visto</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
+    ${rows ? `<div class="scroll"><table class="workers"><thead><tr><th scope="col">Worker</th><th scope="col" class="num">Hashrate</th><th scope="col" class="num">Melhor dif.</th><th scope="col" class="num">Visto</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
     ${p.at ? stampOf(p.at) : ""}
   </article>`;
 }
