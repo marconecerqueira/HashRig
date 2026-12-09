@@ -147,7 +147,7 @@ final class Store: ObservableObject {
     @Published var message: (text: String, ok: Bool)?
     @Published var options: [String: ControlOptions] = [:]
     @Published var busy = false
-    @AppStorage("panelURL") var panelURL = "http://127.0.0.1:8080"
+    @AppStorage("panelURL") var panelURL = "https://umbrel.tail9440cf.ts.net:8443"
 
     private var timer: Timer?
 
@@ -528,7 +528,7 @@ struct ContentView: View {
 
     var header: some View {
         HStack {
-            Text("₿ PAINEL DE CONTROLE").font(.system(size: 12, weight: .bold, design: .monospaced))
+            Text("₿ HASHRIG").font(.system(size: 12, weight: .bold, design: .monospaced))
                 .tracking(1.2).foregroundStyle(Theme.green).shadow(color: Theme.green.opacity(0.8), radius: 6)
             Spacer()
             if store.busy { ProgressView().controlSize(.small) }
@@ -576,7 +576,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 6) {
             Theme.label("Endereço do painel")
             HStack {
-                TextField("http://127.0.0.1:8080", text: $urlDraft).textFieldStyle(.roundedBorder)
+                TextField("https://umbrel.tail9440cf.ts.net:8443", text: $urlDraft).textFieldStyle(.roundedBorder)
                     .onSubmit(saveURL)
                 Button("Salvar", action: saveURL)
             }
@@ -602,7 +602,7 @@ struct ContentView: View {
 
     var footer: some View {
         HStack {
-            Button("Abrir painel") { openPanel(store.base) }
+            Button("Abrir HashRig") { openPanel(store.base) }
             Spacer()
             Button { showSettings.toggle() } label: { Image(systemName: "gearshape") }.help("Ajustes")
             Button { Task { await store.refresh(); await store.loadOptions() } } label: {
@@ -633,7 +633,7 @@ func barImage(_ text: String, alert: Bool) -> NSImage {
 /// Spotlight) com ele já rodando não fazia nada visível: agora abre o painel completo no navegador.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        let saved = UserDefaults.standard.string(forKey: "panelURL") ?? "http://127.0.0.1:8080"
+        let saved = UserDefaults.standard.string(forKey: "panelURL") ?? "https://umbrel.tail9440cf.ts.net:8443"
         let base = saved.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         if let url = URL(string: base) { NSWorkspace.shared.open(url) }
         return false

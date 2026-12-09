@@ -28,8 +28,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key><string>local.painel-de-controle.barra</string>
-  <key>CFBundleName</key><string>Painel de Controle</string>
-  <key>CFBundleDisplayName</key><string>Painel de Controle</string>
+  <key>CFBundleName</key><string>HashRig</string>
+  <key>CFBundleDisplayName</key><string>HashRig</string>
   <key>CFBundleExecutable</key><string>PainelBarra</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>

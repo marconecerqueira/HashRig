@@ -17,9 +17,9 @@ import httpx
 API = "https://generativelanguage.googleapis.com/v1beta/models"
 RESERVA = "gemini-flash-latest"          # modelo de texto usado se o principal falhar
 LIMITE_AUDIO = 8 * 1024 * 1024           # 8 MB: ~4 minutos de WAV 16 kHz; o front manda ~20 s
-_TIMEOUT_TEXTO = httpx.Timeout(25.0, connect=6.0)
-_TIMEOUT_STT = httpx.Timeout(20.0, connect=6.0)
-_TIMEOUT_TTS = httpx.Timeout(25.0, connect=6.0)
+_TIMEOUT_TEXTO = httpx.Timeout(15.0, connect=6.0)
+_TIMEOUT_STT = httpx.Timeout(15.0, connect=6.0)
+_TIMEOUT_TTS = httpx.Timeout(15.0, connect=6.0)
 
 STATUS = {"online": "funcionando", "warning": "com atenção", "offline": "parada", "idle": "sem aluguel",
           "sleeping": "dormindo", "unknown": "sem dados"}
@@ -111,7 +111,10 @@ class Leda:
         return r.json()
 
     async def _pedir_texto(self, client: httpx.AsyncClient, models: list[str], pedido: dict, erro_ocupado: str) -> str:
-        """Tenta o modelo principal e, só se houver erro HTTP/leitura, cai para o de reserva."""
+        """Tenta o modelo principal e, só se houver erro HTTP/leitura, cai para o de reserva.
+
+        Tempo esgotado não repete: repetir só dobraria a espera, que é o que o usuário sente.
+        """
         for model in dict.fromkeys(models):
             try:
                 d = await self._post(client, model, pedido)
@@ -121,6 +124,8 @@ class Leda:
                 raise
             except (httpx.ConnectError, httpx.ConnectTimeout):
                 raise LedaError("Sem conexão com o Google agora. Confira a internet e tente de novo.") from None
+            except (httpx.TimeoutException, httpx.NetworkError):
+                raise LedaError("O Google demorou demais para responder. Tente falar de novo daqui a pouquinho.") from None
             except (httpx.HTTPError, KeyError, IndexError):
                 continue
         raise LedaError(erro_ocupado)
@@ -162,15 +167,16 @@ class Leda:
             if not texto:
                 raise LedaError(vazio_msg)
             try:
-                v = await self._post(client, self.tts_model, {
-                    "contents": [{"parts": [{"text": texto}]}],
-                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
-                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}},
-                })
+                async with httpx.AsyncClient(timeout=_TIMEOUT_TTS, transport=self.transport) as voz:
+                    v = await self._post(voz, self.tts_model, {
+                        "contents": [{"parts": [{"text": texto}]}],
+                        "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                            "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}},
+                    })
                 pcm = base64.b64decode(v["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
                 audio = base64.b64encode(pcm_para_wav(pcm)).decode()
             except (LedaError, httpx.HTTPError, KeyError, IndexError, ValueError):
-                audio = None                          # a resposta escrita ainda serve
+                audio = None                          # a voz falhar não tira a resposta escrita
             return {"texto": texto, "audio": audio}
 
     async def responder(self, pergunta: str, snap: dict) -> dict:
