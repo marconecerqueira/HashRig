@@ -1,6 +1,6 @@
 {
-  "name": "Painel de Controle",
-  "short_name": "Painel",
+  "name": "HashRig",
+  "short_name": "HashRig",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0F172A",
