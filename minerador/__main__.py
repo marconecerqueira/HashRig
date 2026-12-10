@@ -33,7 +33,7 @@ def telegram_chat_ids(token: str) -> None:
     data = call("getUpdates")
     if not data.get("ok") and data.get("error_code") == 409:
         # 409 = o bot está ligado a outro serviço por webhook (ex.: @ControllerBot, Manybot).
-        print("Este bot estava conectado a outro serviço (webhook). Desconectando para uso do Painel de Controle…")
+        print("Este bot estava conectado a outro serviço (webhook). Desconectando para uso do HashRig…")
         if not call("deleteWebhook").get("ok"):
             sys.exit("Não consegui desconectar o webhook. Crie um bot novo no @BotFather.")
         print("Desconectado. Mande /start de novo para o seu bot e rode este comando outra vez.")
@@ -115,7 +115,7 @@ def main() -> None:
         if not cfg.telegram_token:
             sys.exit("Preencha bot_token e chat_id em [telegram] no config.toml primeiro.")
         ok = asyncio.run(TelegramNotifier(cfg.telegram_token, cfg.telegram_chat_id).send(
-            "✅ <b>Painel de Controle</b>\nAlertas do Telegram configurados com sucesso."))
+            "✅ <b>HashRig</b>\nAlertas do Telegram configurados com sucesso."))
         sys.exit(0 if ok else "Falhou — confira o token e o chat_id (detalhes no log acima).")
 
     if args.host:

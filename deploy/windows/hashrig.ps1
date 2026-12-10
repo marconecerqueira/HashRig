@@ -1,18 +1,18 @@
 ﻿<#
-Painel de Controle no Windows.
+HashRig no Windows.
 
 Clique com o botão direito neste arquivo e escolha "Executar com o PowerShell".
 Sem parâmetro, ele instala (ou atualiza) o painel e o deixa ligando sozinho com o Windows.
 Pode rodar de novo quantas vezes quiser.
 
 Outros usos, num PowerShell aberto nesta pasta:
-  .\painel.ps1 atualizar   baixa a versão mais nova do GitHub e reinstala
-  .\painel.ps1 status      mostra se o painel está rodando
-  .\painel.ps1 reiniciar   reinicia o painel
-  .\painel.ps1 parar       para o painel (ele volta no próximo boot)
-  .\painel.ps1 iniciar     liga o painel
-  .\painel.ps1 log         mostra o log ao vivo (Ctrl+C para sair)
-  .\painel.ps1 remover     tira o painel da inicialização (não apaga nada da pasta)
+  .\hashrig.ps1 atualizar   baixa a versão mais nova do GitHub e reinstala
+  .\hashrig.ps1 status      mostra se o painel está rodando
+  .\hashrig.ps1 reiniciar   reinicia o painel
+  .\hashrig.ps1 parar       para o painel (ele volta no próximo boot)
+  .\hashrig.ps1 iniciar     liga o painel
+  .\hashrig.ps1 log         mostra o log ao vivo (Ctrl+C para sair)
+  .\hashrig.ps1 remover     tira o painel da inicialização (não apaga nada da pasta)
 #>
 param(
     [ValidateSet("instalar", "atualizar", "status", "iniciar", "parar", "reiniciar", "log", "remover")]
@@ -20,14 +20,14 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Tarefa = "Painel de Controle"
+$Tarefa = "HashRig"
 $Raiz = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $Rodar = Join-Path $PSScriptRoot "rodar.cmd"
 $Venv = Join-Path $Raiz ".venv"
 $Py = Join-Path $Venv "Scripts\python.exe"
 $Config = Join-Path $Raiz "config.toml"
 $Log = Join-Path $Raiz "minerador.log"
-$Zip = "https://github.com/marconecerqueira/Painel-de-Controle/archive/refs/heads/main.zip"
+$Zip = "https://github.com/marconecerqueira/HashRig/archive/refs/heads/main.zip"
 
 function Titulo($t) { Write-Host ""; Write-Host "== $t" -ForegroundColor Cyan }
 function Ok($t)     { Write-Host "   OK  $t" -ForegroundColor Green }
@@ -150,7 +150,7 @@ function Status {
 
 # ------------------------------------------------------------------ instalação
 function Instalar {
-    Write-Host "Painel de Controle: instalação no Windows" -ForegroundColor Cyan
+    Write-Host "HashRig: instalação no Windows" -ForegroundColor Cyan
     Write-Host "Pasta: $Raiz"
 
     Titulo "1/6  Python"
@@ -226,7 +226,7 @@ except ConfigError as e:
         -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
         -MultipleInstances IgnoreNew
     Register-ScheduledTask -TaskName $Tarefa -Action $acao -Trigger $gatilho -Principal $conta -Settings $ajustes `
-        -Description "Painel de Controle dos mineradores (deploy\windows\painel.ps1)" -Force | Out-Null
+        -Description "HashRig: painel dos mineradores (deploy\windows\hashrig.ps1)" -Force | Out-Null
     Ok "tarefa `"$Tarefa`" criada no Agendador de Tarefas (roda sem ninguém logado)"
     # PC ligado na tomada: nunca suspender nem hibernar
     powercfg /change standby-timeout-ac 0 | Out-Null
@@ -274,7 +274,7 @@ function Atualizar {
     # baixa o main do GitHub e copia por cima; config.toml, .venv, bancos e log não vêm no zip
     Titulo "Baixando a versão mais nova do GitHub"
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $tmp = Join-Path $env:TEMP "painel-atualizacao"
+    $tmp = Join-Path $env:TEMP "hashrig-atualizacao"
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
     New-Item -ItemType Directory $tmp | Out-Null
     try {
@@ -296,7 +296,7 @@ switch ($Acao) {
     "atualizar" { Atualizar }
     "status"    { Status }
     "iniciar"   { Iniciar }
-    "parar"     { Parar; Ok "Painel parado. Ele volta a ligar no próximo boot (ou: .\painel.ps1 iniciar)." }
+    "parar"     { Parar; Ok "Painel parado. Ele volta a ligar no próximo boot (ou: .\hashrig.ps1 iniciar)." }
     "reiniciar" { Parar; Iniciar }
     "remover"   {
         Parar

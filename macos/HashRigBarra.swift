@@ -1,4 +1,4 @@
-// Painel de Controle — app de barra de menu (Fase 4).
+// HashRig — app de barra de menu (Fase 4).
 //
 // Mostra o hashrate total na barra de menu do Mac e, ao clicar, os totais, os alertas ativos e as
 // máquinas, com o controle remoto (perfil, dormir/acordar, reiniciar) quando a máquina permite.
@@ -641,7 +641,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct PainelBarraApp: App {
+struct HashRigBarraApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = Store()
 

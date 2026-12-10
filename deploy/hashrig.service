@@ -1,5 +1,5 @@
 [Unit]
-Description=Painel de Controle (painel remoto de mineradores)
+Description=HashRig (painel remoto de mineradores)
 After=network-online.target
 Wants=network-online.target
 

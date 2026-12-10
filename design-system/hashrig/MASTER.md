@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** Painel de Controle
+**Project:** HashRig
 **Generated:** 2026-12-03 21:36:27
 **Category:** Smart Home/IoT Dashboard
 **Design Dials:** Variance 3/10 (Centered / Minimal) | Motion 2/10 (Subtle) | Density 8/10 (Dense / Dashboard)

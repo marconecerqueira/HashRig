@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Compila o app de barra de menu e instala em ~/Applications/Painel de Controle.app
+# Compila o app de barra de menu e instala em ~/Applications/HashRig.app
 # Requer só as Command Line Tools da Apple (xcode-select --install), não o Xcode inteiro.
 # Uso: macos/build.sh            (compila, instala e abre)
 #      macos/build.sh --no-open  (só compila e instala)
@@ -7,7 +7,7 @@ set -euo pipefail
 
 HERE="${0:A:h}"
 BUILD="$HERE/build"
-APP_NAME="Painel de Controle"
+APP_NAME="HashRig"
 APP="$BUILD/$APP_NAME.app"
 DEST="$HOME/Applications/$APP_NAME.app"
 ARCH="$(uname -m)"
@@ -18,7 +18,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 echo "Compilando ($ARCH)…"
 swiftc -O -swift-version 5 -parse-as-library \
   -target "$ARCH-apple-macos13.0" \
-  "$HERE/PainelBarra.swift" -o "$APP/Contents/MacOS/PainelBarra"
+  "$HERE/HashRigBarra.swift" -o "$APP/Contents/MacOS/HashRigBarra"
 
 cp "$HERE/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
@@ -27,10 +27,10 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>local.painel-de-controle.barra</string>
+  <key>CFBundleIdentifier</key><string>local.hashrig.barra</string>
   <key>CFBundleName</key><string>HashRig</string>
   <key>CFBundleDisplayName</key><string>HashRig</string>
-  <key>CFBundleExecutable</key><string>PainelBarra</string>
+  <key>CFBundleExecutable</key><string>HashRigBarra</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
@@ -49,9 +49,9 @@ PLIST
 codesign --force --deep --sign - "$APP"
 
 mkdir -p "$HOME/Applications"
-pkill -x PainelBarra 2>/dev/null || true
+pkill -x HashRigBarra 2>/dev/null || true
 # espera o app antigo fechar; abrir antes disso dá o erro -600 do macOS
-for _ in {1..50}; do pgrep -x PainelBarra >/dev/null || break; sleep 0.2; done
+for _ in {1..50}; do pgrep -x HashRigBarra >/dev/null || break; sleep 0.2; done
 rm -rf "${DEST:?}"
 cp -R "$APP" "$DEST"
 echo "Instalado em $DEST"

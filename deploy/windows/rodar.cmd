@@ -1,6 +1,6 @@
 @echo off
-rem Painel de Controle no Windows: usado pela tarefa "Painel de Controle" do Agendador
-rem de Tarefas (criada por painel.ps1). Roda o painel e o liga de novo se ele cair.
+rem HashRig no Windows: usado pela tarefa "HashRig" do Agendador
+rem de Tarefas (criada por hashrig.ps1). Roda o painel e o liga de novo se ele cair.
 rem Log em minerador.log, na pasta do projeto; passou de 10 MB, vira minerador.log.old.
 setlocal
 cd /d "%~dp0..\.."

@@ -86,7 +86,7 @@ def create_app(cfg: Config, start_collector: bool = True) -> FastAPI:
             await blocks.aclose()
             db.close()
 
-    app = FastAPI(title="Painel de Controle", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
+    app = FastAPI(title="HashRig", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
     app.state.collector = collector
 
     # Acesso: só o próprio Mac e a rede Tailscale. O painel escuta em 0.0.0.0 para o
