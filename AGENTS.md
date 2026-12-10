@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Painel de Controle: um único processo FastAPI (pacote `minerador`) que coleta mineradores Bitcoin (LuxOS/AxeOS/pools), grava em SQLite e serve o painel web. O `CLAUDE.md` é a referência detalhada de arquitetura e regras de negócio; o `DESIGN.md` é a referência de visual e acessibilidade. Leia o `CLAUDE.md` antes de mexer em collector, alertas, finanças ou front-end.
+HashRig: um único processo FastAPI (pacote `minerador`) que coleta mineradores Bitcoin (LuxOS/AxeOS/pools), grava em SQLite e serve o painel web. O `CLAUDE.md` é a referência detalhada de arquitetura e regras de negócio; o `DESIGN.md` é a referência de visual e acessibilidade. Leia o `CLAUDE.md` antes de mexer em collector, alertas, finanças ou front-end.
 
 ## Design (leia antes do front-end)
 
@@ -44,7 +44,7 @@ macos/build.sh                                              # app de barra de me
 - Todo `POST` exige o cabeçalho `X-Minerador: 1` (proteção CSRF). O front-end e o app de barra de menu já o enviam.
 - Front-end precisa ser leve (o Mac do usuário tem pouca RAM): animações só com `transform`/`opacity`, parar fora da tela, respeitar `prefers-reduced-motion` e a classe `html.leve`. Evite `backdrop-filter` e animações de `background-position`.
 - O middleware de `app.py` força `Cache-Control: no-cache` em tudo que não é `/api/`; não remova sem motivo (o Safari mostrava ícones antigos).
-- Swift (`macos/PainelBarra.swift`): não concatene `String` com ternários encadeados (o compilador trava por minutos) e não use SF Symbols dentro de `Text` da barra — use o caractere `₿`.
+- Swift (`macos/HashRigBarra.swift`): não concatene `String` com ternários encadeados (o compilador trava por minutos) e não use SF Symbols dentro de `Text` da barra — use o caractere `₿`.
 - `tests/test_integracao.py` roda o `Collector` de verdade contra o simulador (TCP real em porta efêmera, HTTP via ASGI, sem rede). Testes de parser usam JSON fixo.
 - A imagem Docker é publicada pelo CI a cada push no `main` que mexa em `minerador/`, `pyproject.toml`, `Dockerfile`, `deploy/umbrel/` ou `config.example.toml`. O app do Umbrel fica em outro repositório (`marconecerqueira/umbrel-loja`).
 
@@ -64,4 +64,4 @@ macos/build.sh                                              # app de barra de me
 
 ## Idioma
 
-UI, logs, docstrings e mensagens de commit em **português (PT-BR)**. O nome visível do app é "Painel de Controle"; o pacote Python continua `minerador`.
+UI, logs, docstrings e mensagens de commit em **português (PT-BR)**. O nome visível do app é "HashRig"; o pacote Python continua `minerador` e a pasta no Pi continua `/home/umbrel/painel`.

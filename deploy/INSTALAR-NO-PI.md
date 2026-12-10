@@ -1,4 +1,4 @@
-# Instalar o Painel de Controle no Raspberry Pi
+# Instalar o HashRig no Raspberry Pi
 
 > **Roteiro criado em 05/12/2026.** Opção escolhida: **serviço `systemd` do usuário
 > `umbrel`** (Opção B do `docs/04-plano-painel-no-pi.md`).
@@ -138,13 +138,13 @@ Se não abrir, veja a seção "Problemas comuns" no fim deste roteiro.
 ## Passo 6 — Criar o serviço que inicia sozinho
 
 ```bash
-ssh umbrel@100.108.202.92 'mkdir -p ~/.config/systemd/user && cp ~/painel/deploy/painel.service ~/.config/systemd/user/painel.service && systemctl --user daemon-reload && systemctl --user enable --now painel.service'
+ssh umbrel@100.108.202.92 'mkdir -p ~/.config/systemd/user && cp ~/painel/deploy/hashrig.service ~/.config/systemd/user/hashrig.service && systemctl --user daemon-reload && systemctl --user enable --now hashrig.service'
 ```
 
 Confira o estado:
 
 ```bash
-ssh umbrel@100.108.202.92 'systemctl --user status painel.service --no-pager | head -12'
+ssh umbrel@100.108.202.92 'systemctl --user status hashrig.service --no-pager | head -12'
 ```
 
 Deve dizer `Active: active (running)`.
@@ -190,7 +190,7 @@ ssh -t umbrel@100.108.202.92 'sudo reboot'
 Espere ~1 minuto e confira:
 
 ```bash
-ssh umbrel@100.108.202.92 'systemctl --user is-active painel.service; ss -tlnH | grep 8080'
+ssh umbrel@100.108.202.92 'systemctl --user is-active hashrig.service; ss -tlnH | grep 8080'
 ```
 
 Depois abra `http://umbrel:8080` no iPhone, **com o Wi-Fi desligado** (só 4G + Tailscale).
@@ -202,10 +202,10 @@ Se abrir, a Fase 5 (parte B) está cumprida.
 
 ```bash
 # últimas linhas
-ssh umbrel@100.108.202.92 'journalctl --user -u painel.service -n 40 --no-pager'
+ssh umbrel@100.108.202.92 'journalctl --user -u hashrig.service -n 40 --no-pager'
 
 # ao vivo (sair com Ctrl+C)
-ssh -t umbrel@100.108.202.92 'journalctl --user -u painel.service -f'
+ssh -t umbrel@100.108.202.92 'journalctl --user -u hashrig.service -f'
 ```
 
 ---
@@ -223,7 +223,7 @@ tar --no-xattrs -czf - minerador deploy pyproject.toml config.example.toml Docke
 No Pi (reinstalar e reiniciar):
 
 ```bash
-ssh umbrel@100.108.202.92 'cd ~/painel && .venv/bin/pip install -q . && systemctl --user restart painel.service'
+ssh umbrel@100.108.202.92 'cd ~/painel && .venv/bin/pip install -q . && systemctl --user restart hashrig.service'
 ```
 
 O `config.toml` e o banco **não são tocados** por esse comando.
@@ -233,7 +233,7 @@ O `config.toml` e o banco **não são tocados** por esse comando.
 ## Desinstalar (voltar atrás)
 
 ```bash
-ssh umbrel@100.108.202.92 'systemctl --user disable --now painel.service; rm -f ~/.config/systemd/user/painel.service; systemctl --user daemon-reload'
+ssh umbrel@100.108.202.92 'systemctl --user disable --now hashrig.service; rm -f ~/.config/systemd/user/hashrig.service; systemctl --user daemon-reload'
 ```
 
 O código continua em `~/painel`; apague com `rm -rf ~/painel` se quiser (isso apaga
@@ -249,7 +249,7 @@ o banco e o config — faça backup antes).
 | `pip install .` falha por rede | Pi sem internet | Conferir a ponte do Mac / Tailscale |
 | `Address already in use` na 8080 | Já existe um processo na porta | `ss -tlnp \| grep 8080` e parar o processo antigo |
 | Painel abre mas sem dados dos mineradores | Pi fora da rede dos mineradores | Normal na França; resolver em Portugal |
-| Serviço `failed` | Caminho errado no `ExecStart` | `journalctl --user -u painel.service -n 30` |
+| Serviço `failed` | Caminho errado no `ExecStart` | `journalctl --user -u hashrig.service -n 30` |
 | Painel some depois de reiniciar | `linger` desligado | Passo 6, conferir `Linger=yes` |
 | Microfone da Leda bloqueado | Página HTTP, não segura | Usar HTTPS (`tailscale serve`) ou Leda só por texto |
 | Alertas duplicados no Telegram | Mac e Pi ligados juntos | Passo 7 |

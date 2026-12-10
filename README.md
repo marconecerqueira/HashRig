@@ -1,4 +1,4 @@
-# Painel de Controle
+# HashRig
 
 Painel de mineradores (pacote Python `minerador`).
 
@@ -36,11 +36,12 @@ Mostra o hashrate total ao lado do relógio; ao clicar, os totais, os alertas at
 com o controle remoto (perfil, dormir/acordar, reiniciar) quando o painel fala direto com a máquina.
 
 ```bash
-macos/build.sh        # compila (só precisa das Command Line Tools), instala em ~/Applications e abre
+macos/build.sh        # compila (só precisa das Command Line Tools), instala HashRig.app em ~/Applications e abre
 ```
 
-Nos ajustes do app (ícone de engrenagem): endereço do painel (padrão `http://127.0.0.1:8080`; com o
-painel no Pi, use o endereço da Tailscale) e "Abrir ao iniciar o Mac".
+Nos ajustes do app (ícone de engrenagem): endereço do painel e "Abrir ao iniciar o Mac". O padrão é
+`https://umbrel.tail9440cf.ts.net:8443` — o endereço do Pi pela Tailscale **com https**, porque o macOS
+bloqueia `http://` para endereços que não sejam `localhost` (App Transport Security, erro -1022).
 
 ## Estrutura
 
@@ -56,6 +57,19 @@ tools/simulador.py   imita as APIs reais para teste
 macos/               app de barra de menu (SwiftUI) + build.sh
 deploy/              serviço systemd (Pi) e scripts do Windows (deploy/windows)
 ```
+
+### Nomes internos que ficaram iguais de propósito
+
+O nome visível é **HashRig** desde 9/12/2026, mas estes continuam com o nome antigo para não quebrar
+nada (mudar cada um exige migração e teste à parte):
+
+| Nome | Por quê |
+|---|---|
+| pacote Python `minerador` | é o nome do módulo, usado em todos os `import` |
+| pasta `/home/umbrel/painel` e volume `painel/data` no Pi | caminho do container em produção |
+| imagem `ghcr.io/marconecerqueira/painel-de-controle` | é uma publicação externa já existente |
+| serviço launchd `local.painel-de-controle` | é o painel que roda no Mac, ainda ativo |
+| pasta do repositório no Mac | o caminho pode ser mudado, mas quebra atalhos e scripts locais |
 
 ## Roadmap
 

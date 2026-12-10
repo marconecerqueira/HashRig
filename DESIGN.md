@@ -1,6 +1,6 @@
-# DESIGN.md — Diretrizes de Visual e Acessibilidade do Painel de Controle
+# DESIGN.md — Diretrizes de Visual e Acessibilidade do HashRig
 
-Este documento consolida as regras de design, cores, tipografia e acessibilidade do Painel de Controle. Use-o como referência ao alterar `minerador/static/index.html`.
+Este documento consolida as regras de design, cores, tipografia e acessibilidade do HashRig. Use-o como referência ao alterar `minerador/static/index.html`.
 
 > **Para agentes:** leia este arquivo antes de mexer no front-end. As regras daqui vêm antes de preferências estéticas da tarefa. Se uma decisão visual mudar, atualize o `DESIGN.md` no mesmo commit.
 
@@ -152,5 +152,5 @@ Variáveis definidas no topo de `index.html`. Não invente cores novas fora dos 
   1. `.venv/bin/pytest -q`
   2. Lighthouse do painel com acessibilidade, boas práticas e SEO em **1,00** e zero falhas.
   3. Conferir **modo claro e escuro** e uma largura de celular.
-- O `design-system/painel-de-controle/MASTER.md` é o artefato gerado pela skill de UI (tokens e paleta sugeridos). Ele **não substitui** este arquivo: em caso de conflito, vale o `DESIGN.md`.
+- O `design-system/hashrig/MASTER.md` é o artefato gerado pela skill de UI (tokens e paleta sugeridos). Ele **não substitui** este arquivo: em caso de conflito, vale o `DESIGN.md`.
 - Regra de ouro: se o código e este documento discordarem, um dos dois está errado — corrija o código ou atualize o documento na mesma mudança.

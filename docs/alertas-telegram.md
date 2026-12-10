@@ -3,7 +3,7 @@
 ## 1. Criar o bot
 
 1. No Telegram, abra uma conversa com **@BotFather**. É o bot oficial, com selo azul de verificado.
-2. Envie `/newbot` e escolha um nome (ex.: *Painel de Controle*) e um usuário terminado em `bot` (ex.: `minerador_mc_bot`).
+2. Envie `/newbot` e escolha um nome (ex.: *HashRig*) e um usuário terminado em `bot` (ex.: `minerador_mc_bot`).
 3. O BotFather responde com um **token**, parecido com `8123456789:AAH...xyz`.
    **Trate esse token como senha:** quem tiver o token controla o bot.
 
@@ -34,7 +34,7 @@ Teste:
 .venv/bin/python -m minerador --config config.toml --telegram-test
 ```
 
-Deve chegar a mensagem "✅ Painel de Controle: alertas do Telegram configurados com sucesso". Depois, reinicie o painel (no Pi: `sudo systemctl restart minerador`).
+Deve chegar a mensagem "✅ HashRig: alertas do Telegram configurados com sucesso". Depois, reinicie o painel (no Pi: `sudo systemctl restart minerador`).
 
 ## Quais alertas existem
 

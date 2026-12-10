@@ -1,6 +1,6 @@
 # Skills de design e front-end
 
-Lista curada das skills disponíveis para mexer na interface do Painel de Controle.
+Lista curada das skills disponíveis para mexer na interface do HashRig.
 Regra que vale sempre: **`DESIGN.md` manda**. Skill sugere, `DESIGN.md` decide.
 
 ## Para que serve cada uma

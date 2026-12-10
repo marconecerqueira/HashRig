@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Design
 
-Regras de visual, tokens, acessibilidade e checklist ficam em **`DESIGN.md`** (raiz). Leia antes de alterar `minerador/static/index.html`. Em conflito com `design-system/painel-de-controle/MASTER.md` (artefato da skill), vale o `DESIGN.md`.
+Regras de visual, tokens, acessibilidade e checklist ficam em **`DESIGN.md`** (raiz). Leia antes de alterar `minerador/static/index.html`. Em conflito com `design-system/hashrig/MASTER.md` (artefato da skill), vale o `DESIGN.md`.
 
 ## Idioma
 
-O usuário fala português. Responda em PT-BR, e mantenha textos da interface, logs, docstrings e mensagens de commit em português, como no resto do código. O nome visível do app é **"Painel de Controle"**; o pacote Python continua `minerador`.
+O usuário fala português. Responda em PT-BR, e mantenha textos da interface, logs, docstrings e mensagens de commit em português, como no resto do código. O nome visível do app é **"HashRig"**; o pacote Python continua `minerador`.
 
 ## Comandos
 
@@ -76,9 +76,10 @@ Visual do cartão:
 - **Modo leve:** interruptor no topo, guardado em localStorage `minerador.leve`. Põe a classe `html.leve`, que zera as animações CSS de `.neo`/`.wx` e tira os brilhos externos. Nesse modo o globo desenha um quadro só (`globeKick` redesenha quando algo muda). Toda animação nova deve respeitar `leve`.
 - **Desempenho:** a máquina do usuário fica sem memória com facilidade. Mantenha as animações baratas e parar quando estiverem fora da tela. O middleware em `app.py` força `Cache-Control: no-cache` em tudo que não é `/api/`, porque o Safari mostrava ícones antigos.
 
-**Mac:** `macos/PainelBarra.swift` é um app `MenuBarExtra` que consome a mesma API (padrão `http://127.0.0.1:8080`). Duas armadilhas conhecidas:
+**Mac:** `macos/HashRigBarra.swift` é um app `MenuBarExtra` que consome a mesma API (padrão `https://umbrel.tail9440cf.ts.net:8443`). Três armadilhas conhecidas:
 - Evite concatenar `String` com ternários encadeados em Swift: o compilador trava por muitos minutos.
 - SF Symbols dentro do `Text` da barra não aparecem; use o caractere ₿.
+- `http://` para endereço remoto é bloqueado pelo App Transport Security (erro -1022): use sempre `https://` fora de `localhost`.
 
 ## Docker e Umbrel
 
@@ -102,7 +103,7 @@ Visual do cartão:
 
 ### Issue tracker
 
-GitHub Issues of `marconecerqueira/Painel-de-Controle`, via `gh` CLI. See `docs/agents/issue-tracker.md`.
+GitHub Issues of `marconecerqueira/HashRig`, via `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

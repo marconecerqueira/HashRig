@@ -82,7 +82,7 @@ Tudo é calculado para as máquinas e os custos deste usuário, não para um min
 
 ## Brand Commitments
 
-- O nome visível é **"Painel de Controle"**. O pacote Python continua se chamando `minerador`.
+- O nome visível é **"HashRig"** desde 9/12/2026. O pacote Python continua se chamando `minerador`, e a pasta no Pi continua `/home/umbrel/painel` (nomes internos não mudaram de propósito).
 
 ## Evidence on Hand
 
