@@ -6,7 +6,7 @@ set -euo pipefail
 
 PI="umbrel@100.108.202.92"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"   # a pasta do projeto, onde este script estiver
-NOVA="hashrig:0.3.3"
+NOVA="hashrig:$(date +%Y-%m-%d-%H%M)"   # nome único por deploy: a imagem anterior fica guardada para voltar atrás
 REMOTO="/tmp/hashrig-remoto-$$.sh"
 
 echo "1/6 · testar ligação ao Pi"
@@ -70,19 +70,22 @@ if [ -z "\$HTML" ]; then
   echo "   o painel não respondeu. Últimas linhas do log do container novo:"
   docker logs --tail 25 "\$NOME" 2>&1 | sed 's/^/     /' || true
 fi
-if [ "\$(echo "\$HTML" | grep -c '39 -921 882 882' || true)" != "0" ]; then
-  echo "   SUCESSO: painel no ar com a ventoinha nova."
+# verificação genérica: a página respondeu e é o HashRig (não depende de nenhum desenho específico)
+if [ -n "\$HTML" ] && [ "\$(echo "\$HTML" | grep -c '<title>HashRig</title>' || true)" != "0" ]; then
+  echo "   SUCESSO: painel no ar e a responder como HashRig."
+  echo "   (bytes=\${#HTML})"
   docker rm -f "\${NOME}-old" >/dev/null 2>&1 || true
   echo "   container antigo removido (a imagem \$ANTIGA continua no Pi para voltar atrás)."
+  echo "   para voltar atrás: a imagem anterior é \$ANTIGA."
   docker ps --format "     {{.Names}} | {{.Image}} | {{.Status}}" | grep -E "\$NOME"
 else
-  echo "   PROBLEMA: a página não mostrou a ventoinha nova."
+  echo "   PROBLEMA: a página não respondeu como HashRig."
   echo "   --- diagnóstico (antes de reverter) ---"
   echo "   estado do container novo:"
   docker inspect -f '     status={{.State.Status}} exit={{.State.ExitCode}} erro={{.State.Error}}' "\$NOME" 2>&1 || true
   echo "   containers na porta 8080 agora:"
   docker ps --format "     {{.Names}} | {{.Image}} | {{.Status}}" 2>&1 | sed 's/^/   /' || true
-  echo "   bytes recebidos: \${#HTML} · marcador encontrado: \$(echo "\$HTML" | grep -c '39 -921 882 882' || true)"
+  echo "   bytes recebidos: \${#HTML}"
   echo "   título entregue: \$(echo "\$HTML" | grep -o '<title>[^<]*</title>' | head -1)"
   echo "   primeiras linhas do log do container novo:"
   docker logs --tail 30 "\$NOME" 2>&1 | sed 's/^/     /' || true
