@@ -14,5 +14,11 @@ minerador.log
 # app de barra de menu (gerado por macos/build.sh)
 macos/build/
 
+# dados locais da sessão do agente (não versionar)
+.opencode/
+
 # artefatos de build do Python/py2app
 build/
+
+# dados locais da sessão do agente (não versionar)
+.opencode/
