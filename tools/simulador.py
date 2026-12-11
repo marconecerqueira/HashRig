@@ -70,8 +70,10 @@ def luxos_control(cmd: str, param: str) -> dict:
              "IsDynamic": False, "IsTuned": False, "CanRestore": False, "HasOverrides": False}
             for n, s, h, w in LUX_PROFILES]}
     if cmd == "config":
+        freq_map = {"150MHz": 150, "400MHz": 400, "450MHz": 450, "default": 500, "540MHz": 540}
         return {"STATUS": st(33, "LUXminer config"), "CONFIG": [{
             "Profile": LUX["profile"], "ProfileStep": str(_lux_profile()[1]),
+            "Frequency": freq_map.get(LUX["profile"], 500),
             "CurtailMode": "Sleep" if LUX["sleep"] else "None", "IsAtmEnabled": False}]}
     # comandos que exigem sessão: o 1º parâmetro é o SessionID
     if not args or not LUX["session"] or args[0] != LUX["session"]:
@@ -108,7 +110,7 @@ def luxos_response(cmd: str, param: str = "") -> dict:
             "GHS av": ths * 1000 - 200 if ths else 0.0, "Accepted": 48213 + up // 10, "Rejected": 31, "Stale": 2,
             "Hardware Errors": 120, "Device Hardware%": 0.02, "Best Share": 2.1e11}], "id": 1}
     if cmd == "power":
-        return {"STATUS": ok, "POWER": [{"Watts": round(wobble(watts, 0.01)), "PSU": True}], "id": 1}
+        return {"STATUS": ok, "POWER": [{"Watts": round(wobble(watts, 0.01)), "Voltage": round(wobble(13.4, 0.004), 2), "PSU": True}], "id": 1}
     if cmd == "temps":
         return {"STATUS": ok, "TEMPS": [
             {"ID": i, "TEMP": i, "TopLeft": round(wobble(62)), "TopRight": round(wobble(66)),
@@ -153,6 +155,7 @@ def axeos_info():
         "stratumPort": 2018, "stratumUser": f"{ADDR}.bitaxe", "ASICModel": "BM1370",
         "boardVersion": "601", "axeOSVersion": "v2.15.4", "overheat_mode": 0,
         "isUsingFallbackStratum": 0, "frequency": AXE["frequency"], "coreVoltage": AXE["coreVoltage"],
+        "voltage": round(wobble(12100, 0.008)), "current": round(wobble(1530, 0.02)),
     }
 
 

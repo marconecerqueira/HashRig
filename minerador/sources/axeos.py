@@ -54,6 +54,14 @@ def parse(info: dict) -> LocalReading:
 
     r.frequency_mhz = _num(info.get("frequency"))
     r.core_voltage_mv = _num(info.get("coreVoltage"))
+    vin = _num(info.get("voltage"))
+    if vin is not None and vin > 0:
+        r.voltage_v = round(vin / 1000, 2) if vin > 100 else round(vin, 2)
+    cur = _num(info.get("current"))
+    if cur is not None and cur > 0:
+        r.current_a = round(cur / 1000, 2) if cur > 100 else round(cur, 2)
+    elif r.power_w and r.voltage_v:
+        r.current_a = round(r.power_w / r.voltage_v, 2)
     r.firmware = info.get("axeOSVersion") or info.get("version")
     model = " ".join(str(x) for x in (info.get("ASICModel"), info.get("boardVersion")) if x)
     r.model = model or None

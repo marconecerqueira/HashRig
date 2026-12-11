@@ -49,6 +49,8 @@ class LocalReading:
     sleeping: bool | None = None            # LuxOS: dormindo (curtail sleep)
     frequency_mhz: float | None = None      # AxeOS
     core_voltage_mv: float | None = None    # AxeOS
+    voltage_v: float | None = None          # tensão de entrada (V)
+    current_a: float | None = None          # corrente elétrica (A)
     warnings: list[str] = field(default_factory=list)
 
 

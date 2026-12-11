@@ -60,9 +60,10 @@ Variáveis definidas no topo de `index.html`. Não invente cores novas fora dos 
 - Status em pílula (`.pill.online`, `.pill.warning`, `.pill.offline`, `.pill.unknown`, `.pill.idle`).
 
 ### Cartões NERDQaxe (`.mcard.nq2`)
-- Visor de máquina com nome grande (`nq2-name`), gráfico de hashrate (`nq2-chart`), hashrate gigante (`nq2-hash`).
-- Blocos laterais: ventoinha (`nq2-tile.fan`), temperatura (`nq2-tile.nq2-temp`), ASIC (`nq2-tile.asic`).
-- Animações de ventoinha e equalizer respeitam `html.leve` e `prefers-reduced-motion`.
+- Visor de máquina com ponto de status piscando (`Ao vivo` em verde, `Atenção` em ouro, `Offline` em vermelho — só o ponto pisca), nome grande (`nq2-name`), data e hora ao vivo com segundos, shares, gráfico largo de hashrate (`nq2-chart`) com eficiência (`J/TH`) e hashrate gigante (`nq2-hash`).
+- Blocos laterais: ventoinha girando com RPM (`nq2-tile.fan`), bolsa com água de temperatura (`nq2-tile.nq2-temp`) em 3 faixas de cor (`cold` azul, `mid` verde, `hot` vermelho) e quadro elétrico/ASIC (`nq2-tile.asic`) com chip do núcleo, voltagem (`V`), corrente (`A`) e gráfico embaixo.
+- Rodapé (`nq2-ipbar`) com o IP local da máquina (ou conexão da pool para máquinas sem IP) e tempo da leitura.
+- Animações de ponto, ventoinha, ondas e bolhas respeitam `html.leve`, `prefers-reduced-motion` e `.paused`.
 
 ### Bays do rack (`.bay`)
 - Link `<a>` apontando para `#m-<id>`; o nome acessível vem do próprio conteúdo (nome, hashrate, estado e valor), sem `aria-label` — assim o texto visível nunca diverge do que o leitor de tela anuncia.

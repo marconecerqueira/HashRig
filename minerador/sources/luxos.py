@@ -90,6 +90,11 @@ def parse(summary: dict, pools: dict | None = None, power: dict | None = None,
         r.power_w = _num(p.get("Watts"))
         if "PSU" in p:
             r.power_measured = bool(p.get("PSU"))
+        vin = _num(p.get("Voltage"))
+        if vin is not None and vin > 0:
+            r.voltage_v = round(vin / 1000, 2) if vin > 100 else round(vin, 2)
+            if r.power_w:
+                r.current_a = round(r.power_w / r.voltage_v, 2)
 
     if temps:
         values: list[float] = []
@@ -137,6 +142,9 @@ def parse(summary: dict, pools: dict | None = None, power: dict | None = None,
         r.profile = c.get("Profile") or None
         if "CurtailMode" in c:
             r.sleeping = str(c.get("CurtailMode") or "").lower() == "sleep"
+        freq = _num(c.get("Frequency"))
+        if freq is not None and freq > 0:
+            r.frequency_mhz = freq
 
     if version:
         v = _first(version, "VERSION")

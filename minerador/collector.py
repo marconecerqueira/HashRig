@@ -433,8 +433,10 @@ class Collector:
                 tot_power += local.power_w or 0
             elif m.type in POOL_SIDE_TYPES and pw and pw.online:
                 tot_hash += pw.hashrate_ths
+            host_label = (f"{m.host}:{m.port}" if m.host and m.port and m.port not in (80, 4028)
+                          else m.host)
             miners.append({
-                "id": m.id, "name": m.name, "type": m.type, "pool": m.pool,
+                "id": m.id, "name": m.name, "type": m.type, "pool": m.pool, "host": host_label,
                 "coin": "BCH" if m.pool and self.cfg.pools[m.pool].type == "hashcommander" else "BTC",
                 "worker": m.worker or worker_from_user(local.pool_user if local else None),
                 "status": status, "reasons": reasons,
