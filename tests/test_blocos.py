@@ -47,7 +47,12 @@ def test_parse_block():
     assert mempool.parse_block({"height": 1})["pool_slug"] == "unknown"
 
 
-def test_views():
+def test_views(monkeypatch):
+    monkeypatch.setattr(
+        simulador,
+        "DEFI_BLOCKS",
+        [{"height": 975850, "minerAddress": simulador.ADDR, "worker": "bitaxe", "sessionId": "b2"}],
+    )
     rede, minhas, solo, solock = run(make_cfg(my_pools=["parasite"]), "rede", "minhas", "solo", "pool:solock")
 
     assert len(rede["blocks"]) == 15

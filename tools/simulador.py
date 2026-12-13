@@ -202,11 +202,14 @@ def defi_pplns(addr: str):
             "currentWindowPercent": 13.9, "balanceLabel": "zero"}
 
 
+DEFI_BLOCKS: list[dict] = []
+
+
 @app.get("/defi/api/pool")
 def defi_pool():
-    # um bloco achado pelo Bitaxe da demonstração (para ver o destaque no painel)
+    # Por padrão nenhum bloco falso "achado por você" no modo demo (evita falso positivo no painel).
     return {"totalHashRate": 1.02e18, "blockHeight": 975900, "totalMiners": 97, "fee": 0,
-            "blocksFound": [{"height": 975850, "minerAddress": ADDR, "worker": "bitaxe", "sessionId": "b2"}]}
+            "blocksFound": DEFI_BLOCKS}
 
 
 @app.get("/parasite/api/user/{addr}")

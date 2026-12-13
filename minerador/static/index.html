@@ -1093,21 +1093,31 @@
   @media (max-width: 560px) { .neo { --s: 96px; } .neo-row { padding-left: 12px; padding-right: 12px; } }
 
   /* ---------------- festa: fogos de artifício quando uma máquina/aluguel seu acha um bloco */
-  .festa { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgba(2,6,4,.55);
-    animation: festa-in .4s ease-out; cursor: pointer; }
+  .festa { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgba(2,6,10,.72);
+    animation: festa-in .4s ease-out; }
   .festa[hidden] { display: none; }
   .festa canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .festa-card { position: relative; z-index: 1; text-align: center; color: #fff; padding: 26px 34px 22px; border-radius: 18px; max-width: min(92vw, 520px);
-    background: radial-gradient(ellipse at 50% 0%, rgba(227,179,65,.32), transparent 70%), rgba(8,16,12,.86);
-    box-shadow: 0 0 0 1.5px rgba(227,179,65,.75), 0 0 60px rgba(227,179,65,.45); animation: festa-pop .7s cubic-bezier(.2,1.4,.4,1); }
-  .festa-coin { width: 92px; height: 92px; margin: -70px auto 6px; border-radius: 50%; display: grid; place-items: center;
-    font: 700 58px/1 var(--cond); color: #fff7d6; background: radial-gradient(circle at 35% 30%, #ffe48a, #e3a01b 55%, #8a5a06);
+  .festa-card { position: relative; z-index: 1; text-align: center; color: #fff; padding: 28px 30px 24px; border-radius: 20px; max-width: min(92vw, 540px);
+    background: radial-gradient(ellipse at 50% 0%, rgba(250,204,21,.24), transparent 68%), #0B1420;
+    box-shadow: 0 0 0 1.5px rgba(250,204,21,.7), 0 24px 60px rgba(0,0,0,.65), 0 0 60px rgba(250,204,21,.3); animation: festa-pop .65s cubic-bezier(.2,1.4,.4,1); }
+  .festa-coin { width: 84px; height: 84px; margin: -66px auto 10px; border-radius: 50%; display: grid; place-items: center;
+    font: 700 50px/1 var(--cond); color: #fff7d6; background: radial-gradient(circle at 35% 30%, #ffe48a, #e3a01b 55%, #8a5a06);
     box-shadow: 0 0 0 4px #ffd76a, 0 0 40px rgba(255,200,60,.9); text-shadow: 0 2px 4px rgba(90,50,0,.6); animation: festa-spin 2.4s ease-in-out infinite; }
-  .festa-t { font: 700 34px/1.1 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: #ffe08a; text-shadow: 0 0 18px rgba(255,200,60,.7); }
-  .festa-h { margin-top: 6px; font: 700 46px/1 var(--cond); font-variant-numeric: tabular-nums; }
-  .festa-d { margin-top: 8px; font-size: 16px; color: rgba(255,255,255,.88); line-height: 1.45; }
-  .festa-d b { color: #a7f3c4; }
-  .festa-x { margin-top: 14px; font-size: 12.5px; color: rgba(255,255,255,.55); }
+  .festa-t { font: 700 clamp(25px, 4.4vw, 36px)/1.12 var(--cond); letter-spacing: .01em;
+    background: linear-gradient(180deg, #FFF7CC 0%, #FACC15 55%, #F59E0B 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #FACC15;
+    filter: drop-shadow(0 0 18px rgba(250,204,21,.55)); }
+  .festa-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; text-align: left;
+    padding: 14px; border-radius: 14px; background: rgba(17,28,42,.88); border: 1px solid rgba(255,255,255,.1); }
+  .festa-kv { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .festa-kv span { font: 600 11px var(--cond); letter-spacing: .09em; text-transform: uppercase; color: #94A3B8; }
+  .festa-kv b { font: 700 16px/1.2 var(--mono); color: #F8FAFC; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .festa-kv b.gold { color: #FACC15; } .festa-kv b.good { color: #34D399; }
+  .festa-pool { margin-top: 10px; font-size: 13px; color: #CBD5E1; display: inline-flex; align-items: center; gap: 6px; }
+  .festa-btn { margin-top: 16px; width: 100%; justify-content: center; font-size: 15px; padding: 10px 18px; }
+  .btn-sim-bloco { border: 1px solid var(--hair); background: transparent; color: var(--muted); font: 500 12.5px var(--cond);
+    padding: 6px 11px; border-radius: 8px; cursor: pointer; transition: color .15s ease, border-color .15s ease; white-space: nowrap; }
+  .btn-sim-bloco:hover { color: var(--ink); border-color: var(--accent); }
   @keyframes festa-in { from { opacity: 0; } }
   @keyframes festa-pop { from { transform: scale(.4); opacity: 0; } }
   @keyframes festa-spin { 0%, 100% { transform: rotateY(0); } 50% { transform: rotateY(180deg); } }
@@ -1348,6 +1358,7 @@
           placeholder="Bloco, transação, endereço ou pool" aria-label="Buscar no Bitcoin: altura ou hash de bloco, transação, endereço ou pool">
         <datalist id="bq-pools"></datalist>
       </form>
+      <button type="button" class="btn-sim-bloco" id="sim-bloco-btn" title="Testar tela comemorativa de bloco encontrado">Testar Fogos</button>
     </div>
     <div class="bsearch-msg" id="bq-msg" role="status"></div>
     <div class="card-sub blocks-desc" id="bdesc"></div>
@@ -3158,58 +3169,99 @@ function festa(b, demo = false) {
     document.body.append(el);
   }
   el.dispatchEvent(new Event("festa-fim"));                       // fecha uma festa anterior
-  const pool = POOL_NAMES[b.pool_slug] || b.pool_name || "";
+  const pool = POOL_NAMES[b.pool_slug] || b.pool_name || "Pool";
   const coin = b.coin || "BTC";
+  const miners = window.lastSnap?.miners || [];
+  const byWorker = b.worker ? miners.find(m => m.worker === b.worker) : null;
+  const machine = b.machine || byWorker?.name || workerOwner[`${b.pool_slug}|${b.worker}`] || b.worker || "Mineradora";
+  const rewardTxt = b.reward_sats != null ? `${btc(b.reward_sats)} ${esc(coin)}` : `3,1250 ${esc(coin)}`;
   el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="festa-card">
-    <div class="festa-coin" aria-hidden="true">₿</div>
-    <div class="festa-t" id="festa-t">Bloco encontrado!${demo ? " <small style='font-size:.5em;opacity:.7'>(demonstração)</small>" : ""}</div>
-    <div class="festa-h">#${H(b.height)}</div>
-    <div class="festa-d">${poolLogo(b)}${esc(pool)}${b.worker ? ` · por <b>${esc(b.worker)}</b>` : ""}${coin !== "BTC" ? ` · ${esc(coin)}` : ""}
-      ${b.reward_sats != null ? `<br>Recompensa do bloco: <b>${btc(b.reward_sats)} ${esc(coin)}</b>` : ""}</div>
-    <div class="festa-x">Toque em qualquer lugar ou tecle Esc para fechar</div></div>`;
+    <div class="festa-coin" aria-hidden="true">${coin === "BCH" ? "₿" : "₿"}</div>
+    <div class="festa-t" id="festa-t">Você encontrou um bloco!!! 🍾💥🥳</div>
+    ${demo ? `<div style="margin-top:4px;font-size:12px;color:#94A3B8">(simulação de demonstração)</div>` : ""}
+    <div class="festa-grid">
+      <div class="festa-kv"><span>Máquina</span><b class="good">${esc(machine)}</b></div>
+      <div class="festa-kv"><span>Moeda</span><b>${esc(coin)}</b></div>
+      <div class="festa-kv"><span>Altura do bloco</span><b class="gold">#${H(b.height)}</b></div>
+      <div class="festa-kv"><span>Recompensa estimada</span><b class="gold">${rewardTxt}</b></div>
+    </div>
+    <div class="festa-pool">${poolLogo(b)}<span>${esc(pool)}${b.worker ? ` · worker ${esc(b.worker)}` : ""}</span></div>
+    <button type="button" class="btn primary festa-btn" id="festa-close-btn">Fechar</button>
+  </div>`;
   el.hidden = false;
   const stop = fireworks(el.querySelector("canvas"));
-  const timer = demo ? 0 : setTimeout(() => close(), 30000);   // a demonstração só fecha com clique/Esc
+  const timer = demo ? 0 : setTimeout(() => close(), 45000);
   const onKey = e => { if (e.key === "Escape") close(); };
   function close() {
     stop(); clearTimeout(timer); el.hidden = true;
     document.removeEventListener("keydown", onKey); el.removeEventListener("festa-fim", close); el.onclick = null;
   }
-  el.onclick = close;
+  document.getElementById("festa-close-btn").onclick = close;
+  el.onclick = e => { if (e.target === el) close(); };
   el.addEventListener("festa-fim", close);
   document.addEventListener("keydown", onKey);
 }
-// fogos de artifício: foguetes sobem, explodem em faíscas com gravidade e rastro (canvas transparente)
+// fogos de artifício + balões coloridos subindo em canvas leve
 function fireworks(cv) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
   const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
   let W = 0, Hh = 0;
   const size = () => { W = cv.clientWidth; Hh = cv.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   size(); window.addEventListener("resize", size);
-  const COLORS = ["#ffd76a", "#ffb347", "#4ade80", "#a7f3c4", "#7dd3fc", "#f472b6", "#fff4c2", "#ff6b6b", "#c4b5fd"];
+  const COLORS = ["#ffd76a", "#ffb347", "#10B981", "#34D399", "#38BDF8", "#f472b6", "#fff4c2", "#EF4444", "#c4b5fd"];
   const pick = () => COLORS[Math.floor(Math.random() * COLORS.length)];
-  const G = 320, rockets = [], sparks = [];
-  let raf = 0, last = performance.now(), nextLaunch = 0;
-  const t0 = last;
+  const G = 320, rockets = [], sparks = [], balloons = [];
+  let raf = 0, last = performance.now(), nextLaunch = 0, nextBalloon = 0;
+  const spawnBalloon = (yStart) => balloons.push({
+    x: W * (.06 + Math.random() * .88),
+    y: yStart ?? (Hh + 36),
+    vy: -(52 + Math.random() * 48),
+    swayAmp: 10 + Math.random() * 14,
+    swaySpd: 1.2 + Math.random() * 1.4,
+    phase: Math.random() * Math.PI * 2,
+    r: 13 + Math.random() * 9,
+    c: pick(),
+  });
+  for (let i = 0; i < 10; i++) spawnBalloon(Hh * (.4 + Math.random() * .65));
   const launch = () => rockets.push({ x: W * (.12 + Math.random() * .76), y: Hh + 5, vx: (Math.random() - .5) * 80,
     vy: -Math.sqrt(2 * G * Hh * (.45 + Math.random() * .35)), c: pick() });
   const explode = r => {
-    const n = 80 + Math.floor(Math.random() * 60), c2 = pick(), ring = Math.random() < .3, power = 140 + Math.random() * 120;
+    const n = 70 + Math.floor(Math.random() * 50), c2 = pick(), ring = Math.random() < .3, power = 140 + Math.random() * 120;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, sp = ring ? power : power * (.25 + Math.random() * .8);
-      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: .45 + Math.random() * .45,
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: .48 + Math.random() * .42,
                     c: i % 3 ? r.c : c2, s: 1.4 + Math.random() * 1.6, tw: Math.random() < .25 });
     }
   };
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (now > nextLaunch && now - t0 < 16000) {
-      launch(); if (Math.random() < .4) launch();
-      nextLaunch = now + 320 + Math.random() * 520;
+    if (now > nextLaunch) {
+      launch(); if (Math.random() < .45) launch();
+      nextLaunch = now + 420 + Math.random() * 520;
     }
-    ctx.globalCompositeOperation = "destination-out";             // apaga aos poucos = rastro
-    ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(0, 0, W, Hh);
+    if (now > nextBalloon && balloons.length < 22) {
+      spawnBalloon();
+      nextBalloon = now + 500 + Math.random() * 500;
+    }
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(0, 0, W, Hh);
+    ctx.globalCompositeOperation = "source-over";
+    for (let i = balloons.length - 1; i >= 0; i--) {
+      const bl = balloons[i];
+      bl.y += bl.vy * dt;
+      bl.phase += bl.swaySpd * dt;
+      const bx = bl.x + Math.sin(bl.phase) * bl.swayAmp;
+      if (bl.y < -60) { balloons.splice(i, 1); continue; }
+      ctx.globalAlpha = .85;
+      ctx.strokeStyle = "rgba(255,255,255,.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(bx, bl.y + bl.r * 1.18); ctx.lineTo(bx + Math.sin(bl.phase * .7) * 4, bl.y + bl.r * 2.2); ctx.stroke();
+      ctx.fillStyle = bl.c;
+      ctx.beginPath(); ctx.ellipse(bx, bl.y, bl.r * .84, bl.r * 1.12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.35)";
+      ctx.beginPath(); ctx.ellipse(bx - bl.r * .26, bl.y - bl.r * .36, bl.r * .18, bl.r * .32, -.35, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.globalCompositeOperation = "lighter";
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
@@ -3225,16 +3277,29 @@ function fireworks(cv) {
       ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    if (now - t0 > 16000 && !rockets.length && !sparks.length) cancelAnimationFrame(raf);
   }
   raf = requestAnimationFrame(frame);
   return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); };
 }
 setTimeout(festaPoll, 8000);
 setInterval(festaPoll, 180000);
+document.getElementById("sim-bloco-btn")?.addEventListener("click", () => {
+  const miners = window.lastSnap?.miners || [];
+  const m = miners.find(x => x.status === "online" && x.type !== "rental") || miners[0];
+  const tipH = (neoTop || 980000) + 1;
+  festa({
+    height: tipH,
+    pool_slug: m?.pool || "defisurfers",
+    pool_name: POOL_LABEL[m?.pool] || "pool.defisurfers.xyz",
+    coin: m?.coin || "BTC",
+    machine: m?.name || "Bitaxe",
+    worker: m?.worker || "bitaxe",
+    reward_sats: 312850000,
+  }, true);
+});
 if (new URLSearchParams(location.search).has("festa")) {
   setTimeout(() => festa({ height: 977001, pool_slug: "hashcommander", pool_name: "Hash Commander", coin: "BCH",
-                           worker: "MMsCoin", reward_sats: 312643210 }, true), 1200);
+                           machine: "Bitaxe", worker: "MMsCoin", reward_sats: 312643210 }, true), 1200);
 }
 async function loadBlocks() {
   try {

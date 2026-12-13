@@ -40,7 +40,8 @@ class BlockFeed:
         self._client: httpx.AsyncClient | None = None
         self._cache: dict[str, tuple[float, object]] = {}
         self._by_height: dict[int, dict] = {}          # blocos da defisurfers já resolvidos
-        self.my_addresses = {p.address for p in cfg.pools.values()}
+        self.my_addresses = {p.address.strip() for p in cfg.pools.values() if p.address and p.address.strip()}
+        self.my_workers = {m.worker.strip() for m in cfg.miners if m.worker and m.worker.strip()}
         slugs = [mempool.POOL_TYPE_SLUG[p.type] for p in cfg.pools.values() if p.type in mempool.POOL_TYPE_SLUG]
         self.my_slugs = list(dict.fromkeys(slugs + cfg.block_pools))
         self.defi_pools = [p for p in cfg.pools.values() if p.type == "defisurfers"]
@@ -104,9 +105,13 @@ class BlockFeed:
                                               "fee_min": None, "fee_max": None,
                                               "coinbase_addresses": [], "_partial": True}
                         log.warning("bloco %s da defisurfers sem detalhes: %s", h, describe_error(e))
+                addr = (f.get("minerAddress") or "").strip()
+                worker = (f.get("worker") or "").strip() or None
                 b = dict(self._by_height[h], pool_name="defisurfers", pool_slug="defisurfers")
-                b["found_by_me"] = f.get("minerAddress") in self.my_addresses
-                b["worker"] = f.get("worker")
+                b["found_by_me"] = bool(addr and addr in self.my_addresses) and (
+                    not self.my_workers or not worker or worker in self.my_workers
+                )
+                b["worker"] = worker
                 blocks.append(b)
             if any(b.get("_partial") for b in self._by_height.values()):
                 # tenta de novo na próxima consulta
@@ -146,7 +151,7 @@ class BlockFeed:
                     "fees_sats": None, "tx_count": parse_number(f.get("tx_count")),
                     "size": parse_number(f.get("size")), "weight": None,
                     "median_fee": None, "fee_min": None, "fee_max": None,
-                    "worker": worker, "found_by_me": finder_id in self.my_ids,
+                    "worker": worker, "found_by_me": bool(finder_id and finder_id in self.my_ids),
                     "coinbase_addresses": [],
                 })
         return blocks, notes, errors
