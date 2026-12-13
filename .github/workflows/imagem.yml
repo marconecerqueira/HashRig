@@ -26,11 +26,12 @@ jobs:
         run: |
           docker build -t painel-teste .
           mkdir dados && sudo chown 1000:1000 dados          # como no Umbrel: usuário 1000 e pasta de dados de fora
-          docker run -d --name painel --user 1000:1000 -v "$PWD/dados:/data" -p 8080:8080 painel-teste
+          docker run -d --name painel --user 1000:1000 -v "$PWD/dados:/data" --network host painel-teste
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/api/health && break; sleep 1; done
           docker logs painel
           curl -fs http://127.0.0.1:8080/api/health
           test -f dados/config.toml
+          docker rm -f painel
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
