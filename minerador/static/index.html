@@ -126,6 +126,36 @@
   .live.stale i { background: var(--led-bad); box-shadow: 0 0 6px var(--led-bad); }
   .live i.blink { animation: blink .6s ease-out; }
   @keyframes blink { from { opacity: .25; } to { opacity: 1; } }
+  .meta-pill { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px var(--mono); color: var(--ink-2);
+    background: color-mix(in srgb, var(--surface) 65%, transparent); box-shadow: inset 0 0 0 1px var(--hair);
+    border-radius: 999px; padding: 3px 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .meta-pill[hidden] { display: none; }
+  .meta-pill i { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--muted); }
+  .meta-pill.ok i { background: var(--led-good); box-shadow: 0 0 6px var(--led-good); }
+  .meta-pill.warn i { background: var(--led-warn); box-shadow: 0 0 6px var(--led-warn); }
+  .meta-pill.bad i { background: var(--led-bad); box-shadow: 0 0 6px var(--led-bad); }
+
+  /* Card de Resumo Financeiro Consolidado */
+  .fin-summary { margin-top: 12px; display: grid; gap: 12px; }
+  .fin-sum-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+  .fin-sum-title { font: 600 13px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+  .fin-ticker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fin-tick-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 75%, transparent); box-shadow: inset 0 0 0 1px var(--hair);
+    font: 600 12.5px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fin-tick-pill span { color: var(--muted); font-family: var(--cond); font-weight: 600; letter-spacing: .05em; }
+  .fin-sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .fin-sum-box { border-radius: 10px; padding: 12px 14px; background: color-mix(in srgb, var(--surface) 60%, transparent);
+    box-shadow: inset 0 0 0 1px var(--hair); display: flex; flex-direction: column; gap: 4px; }
+  .fin-sum-box.lead { background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, var(--hair)); }
+  .fin-sum-box .k { font: 600 11.5px var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .fin-sum-box .v { font: 700 26px/1.1 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fin-sum-box .v.gain { color: var(--good-text); } .fin-sum-box .v.loss { color: var(--loss-text); }
+  .fin-sum-box .sub { font: 500 12.5px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .fin-tariff-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .fin-tariff-in { width: 72px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--hair);
+    background: var(--page); color: var(--ink); font: 600 12px var(--mono); font-variant-numeric: tabular-nums; }
   /* topo: primeiro a resposta em dinheiro (mês + agora), depois os números técnicos, menores */
   .totals { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; text-align: right; }
   .totals div { min-width: 0; }
@@ -405,6 +435,16 @@
 
   .nq2-mid { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; flex: 1 1 auto; }
   .nq2-tags { display: flex; flex-direction: row; flex-wrap: wrap; gap: 7px 9px; align-items: center; }
+  .nq2-badges4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .nq2-b4 { padding: 9px 12px; border-radius: 10px; background: #0B121A;
+    border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  @media (prefers-color-scheme: light) {
+    .nq2-b4 { background: color-mix(in srgb, var(--surface) 92%, var(--page)); border-color: var(--hair); }
+  }
+  .nq2-b4 .bk { font: 600 10.5px var(--cond); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+  .nq2-b4 .bv { font: 600 13.5px/1.25 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nq2-b4 .bv.gain { color: var(--good-text); } .nq2-b4 .bv.loss { color: var(--loss-text); }
+  .nq2-b4 .bs { font: 400 11.5px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nq2-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 9px;
     font: 600 13.5px var(--cond); letter-spacing: .02em; color: var(--ink);
     background: color-mix(in srgb, var(--accent) 12%, transparent);
@@ -502,6 +542,13 @@
     animation: nq2-bub 2.8s ease-in infinite; will-change: transform, opacity; }
   @keyframes nq2-bub { 0% { transform: translateY(8px); opacity: 0; } 35% { opacity: .8; } 100% { transform: translateY(-28px); opacity: 0; } }
   .nq2-tilesub { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+  .hb-bars { display: grid; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--hair); }
+  .hb-bar-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 36px; align-items: center; gap: 6px; font: 600 11px var(--mono); font-variant-numeric: tabular-nums; }
+  .hb-bar-k { color: var(--muted); }
+  .hb-bar-t { height: 5px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .hb-bar-f { display: block; height: 100%; border-radius: 999px; transition: width .3s ease; }
+  .hb-bar-f.ok { background: #10B981; } .hb-bar-f.warn { background: #F59E0B; } .hb-bar-f.hot { background: #EF4444; }
+  .hb-bar-v { text-align: right; color: var(--ink); }
 
   /* ASIC + Voltagem/Amperes + Gráfico elétrico embaixo */
   .nq2-asicname { font: 700 20px/1.1 var(--cond); color: var(--ink); letter-spacing: .01em; }
@@ -1247,6 +1294,8 @@
         </div>
         <div class="brand-meta">
           <div class="live" id="updated" aria-live="polite"><i id="live-led"></i><span>Conectando…</span></div>
+          <span class="meta-pill" id="meta-ping" hidden></span>
+          <span class="meta-pill" id="meta-rej" hidden></span>
           <button class="leve-btn" id="leve-btn" type="button" aria-pressed="false" aria-label="Alternar modo leve (desliga animações para poupar memória e bateria; os dados continuam ao vivo)">
             <span class="sw" aria-hidden="true"></span>Modo leve</button>
         </div>
@@ -1278,6 +1327,8 @@
   </section>
 
   <div class="alert-banner" id="alert-banner" role="alert" hidden></div>
+
+  <section class="card fin-summary" id="fin-summary" aria-label="Resumo financeiro consolidado" hidden></section>
 
   <section class="card chart-card" aria-labelledby="chart-title">
     <div class="hb">
@@ -1724,6 +1775,12 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
         <div class="nq2-fanring" style="box-shadow:inset 0 0 0 2px var(--hair)">${NQ2_FAN}</div>
         <div class="nq2-fanv">—<small>RPM</small></div></div>`;
 
+  const hbBars = L?.board_temps_c?.length
+    ? `<div class="hb-bars" aria-label="Temperatura por hashboard">${L.board_temps_c.slice(0, 3).map((bt, idx) => {
+        const cls = bt > 77 ? "hot" : bt >= 72 ? "warn" : "ok";
+        const pctB = Math.max(12, Math.min(100, (bt / (tempMax || 80)) * 100));
+        return `<div class="hb-bar-row"><span class="hb-bar-k">HB${idx + 1}</span><div class="hb-bar-t"><span class="hb-bar-f ${cls}" style="width:${pctB.toFixed(0)}%"></span></div><span class="hb-bar-v">${nf(bt, 0)}°C</span></div>`;
+      }).join("")}</div>` : "";
   const tempTile = temp != null
     ? `<div class="nq2-tile nq2-temp ${tempBand}">
         <div class="nq2-temp-head"><div class="nq2-tempv">${nf(temp, 0)}°C</div><span class="nq2-temp-tag">${tempBandTxt}</span></div>
@@ -1732,6 +1789,7 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
           <i class="bub" style="width:4px;height:4px;left:60%;bottom:14%;animation-delay:-1.2s"></i>
           <i class="bub" style="width:4.5px;height:4.5px;left:42%;bottom:8%;animation-delay:-2.0s"></i></div>
         <div class="nq2-tilesub">VR ${L.temp_vr_c != null ? `${nf(L.temp_vr_c, 0)} °C` : "—"} · limite ${tempMax} °C</div>
+        ${hbBars}
       </div>`
     : `<div class="nq2-tile nq2-temp empty">
         <div class="nq2-tempv">—</div>
@@ -1803,6 +1861,25 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
       ? "/static/antminer-s19-offline.png" : "");
   const renderImg = renderSrc
     ? `<img class="nq2-render${m.status === "offline" ? " off" : ""}" src="${renderSrc}" alt="" aria-hidden="true" width="76" height="76" loading="lazy"/>` : "";
+  const rejTotal = online && L?.accepted != null ? (L.accepted + (L.rejected ?? 0)) : 0;
+  const rejPctM = rejTotal > 0 ? ((L.rejected ?? 0) / rejTotal) * 100 : null;
+  const sharesBadgeVal = online && L?.accepted != null
+    ? `${L.accepted.toLocaleString("pt-BR")} aceitas` : `BD ${best}`;
+  const sharesBadgeSub = rejPctM != null
+    ? `${nf(rejPctM, 2)}% rej. · BD ${best}` : `recorde ${rec}${recDate ? ` · ${recDate}` : ""}`;
+  const mFin = m.finance;
+  const mNet = mFin ? nowProfit(mFin, m.status) : null;
+  const mFinVal = mNet != null ? `${eurSigned(mNet)}/dia` : "—";
+  const mFinCls = mNet == null ? "" : mNet > 0 ? " gain" : mNet < 0 ? " loss" : "";
+  const mFinSub = mFin?.revenue_eur_day != null
+    ? `rec. ${eur(m.status === "offline" ? 0 : mFin.revenue_eur_day)} · eng. ${eur(mFin.now_energy_eur_day ?? mFin.energy_eur_day ?? 0)}`
+    : "sem tarifa/consumo";
+  const badges4 = `<div class="nq2-badges4">
+    <div class="nq2-b4"><span class="bk">Pool ativa</span><span class="bv">${coinChip} · ${esc(poolLabel)}</span><span class="bs">worker ${esc(worker)}</span></div>
+    <div class="nq2-b4"><span class="bk">Shares &amp; rejeição</span><span class="bv">${sharesBadgeVal}</span><span class="bs">${sharesBadgeSub}</span></div>
+    <div class="nq2-b4"><span class="bk">Balanço da máquina</span><span class="bv${mFinCls}">${mFinVal}</span><span class="bs">${mFinSub}</span></div>
+    <div class="nq2-b4"><span class="bk">${lastLabel}</span><span class="bv">${lastTxt}</span><span class="bs">recorde ${rec}${recDate ? ` · ${recDate}` : ""}</span></div>
+  </div>`;
   return `<article class="card mcard nq2${hasLocal ? "" : " nolocal"}" id="m-${esc(m.id)}" style="--t: ${phase}" aria-label="${cardLabel}">
     <div class="nq2-top">
       <span class="nq2-live${liveCls}" aria-label="Status: ${liveLabel}" role="status"><i aria-hidden="true"></i>${liveLabel}</span>
@@ -1819,13 +1896,7 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
     <div class="nq2-grid">
       <div class="nq2-main">
         <div class="nq2-mid">
-          <div class="nq2-tags">
-            <span class="nq2-chip">${coinChip} · ${esc(poolLabel)}</span>
-            ${sharesChip}
-            <span class="nq2-bd"><b>BD</b><span>${best}</span></span>
-            <span class="nq2-uptime">${lastLabel} <b>${lastTxt}</b></span>
-            <span class="nq2-uptime">recorde <b>${rec}</b>${recDate ? ` · ${recDate}` : ""}</span>
-          </div>
+          ${badges4}
           ${chartBlock}
         </div>
         <div class="nq2-hash"><b>${hv}</b><small>${hu}</small>${pulse(ths)}${eff ? `<span class="nq2-eff-big">${nf(eff, 1)} J/TH</span>` : ""}</div>
@@ -2215,6 +2286,92 @@ const cardObserver = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.1 });
 
+function getCustomTariff(defVal) {
+  try {
+    const v = localStorage.getItem("minerador.tariff");
+    if (v !== null && v !== "" && !Number.isNaN(Number(v))) return Number(v);
+  } catch (e) {}
+  return defVal ?? null;
+}
+
+function renderFinSummary(s) {
+  const el = document.getElementById("fin-summary");
+  if (!el) return;
+  const t = s.totals || {}, f = t.finance;
+  const activeRentals = (s.miners || []).map(m => m.rental).filter(r => r && r.state === "ativo" && r.ev_eur != null);
+  const rentRevDay = activeRentals.reduce((a, r) => a + (r.hours ? r.ev_eur / (r.hours / 24) : 0), 0);
+  const ownRevDay = f?.revenue_eur_day ?? 0;
+  const totalRevDay = (f?.revenue_eur_day != null || activeRentals.length) ? ownRevDay + rentRevDay : null;
+
+  const baseTariff = t.tariff_eur_kwh ?? null;
+  const effTariff = getCustomTariff(baseTariff);
+  const customActive = baseTariff != null && effTariff != null && Math.abs(effTariff - baseTariff) > 1e-6;
+  let energyDay = null;
+  if (customActive && t.power_w > 0) {
+    energyDay = (t.power_w / 1000) * 24 * effTariff;
+  } else if (f?.energy_eur_day != null) {
+    energyDay = f.energy_eur_day;
+  } else if (t.power_w > 0 && effTariff != null) {
+    energyDay = (t.power_w / 1000) * 24 * effTariff;
+  }
+
+  const netDay = (totalRevDay != null && energyDay != null) ? totalRevDay - energyDay : null;
+  const netCls = netDay == null ? "" : netDay > 0 ? " gain" : netDay < 0 ? " loss" : "";
+  const btcTxt = s.market?.btc_eur != null ? eur(s.market.btc_eur).replace(",00", "") : "—";
+  const bchTxt = s.market?.bch_eur != null ? eur(s.market.bch_eur) : "—";
+
+  if (totalRevDay == null && energyDay == null && !s.market) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="fin-sum-head">
+      <div class="fin-sum-title">Resumo Financeiro Consolidado</div>
+      <div class="fin-ticker" aria-label="Cotação ao vivo">
+        <span class="fin-tick-pill"><span>BTC/EUR</span>${btcTxt}</span>
+        <span class="fin-tick-pill"><span>BCH/EUR</span>${bchTxt}</span>
+      </div>
+    </div>
+    <div class="fin-sum-grid">
+      <div class="fin-sum-box">
+        <div class="k">Receita Total (Diária / Mensal)</div>
+        <div class="v">${totalRevDay != null ? eur(totalRevDay) : "—"}<small style="font-size:.55em;color:var(--muted)"> /dia</small></div>
+        <div class="sub">${totalRevDay != null ? `≈ ${eur(totalRevDay * 30)} /mês` : "aguardando mercado"}${activeRentals.length ? ` · inclui ${activeRentals.length} aluguel ativo` : ""}</div>
+      </div>
+      <div class="fin-sum-box">
+        <div class="k">Custo Elétrico Estimado (${nf(t.power_w || 0, 0)} W)</div>
+        <div class="v">${energyDay != null ? eur(energyDay) : "—"}<small style="font-size:.55em;color:var(--muted)"> /dia</small></div>
+        <div class="sub">${energyDay != null ? `≈ ${eur(energyDay * 30)} /mês` : "sem leitura de potência"}</div>
+        <div class="fin-tariff-row">
+          <label for="tariff-in">Tarifa (€/kWh):</label>
+          <input class="fin-tariff-in" id="tariff-in" type="number" step="0.001" min="0" value="${effTariff != null ? effTariff : ""}" placeholder="0.14"/>
+          ${customActive ? `<button type="button" class="linkbtn" id="tariff-reset" style="font-size:11.5px">Padrão</button>` : ""}
+        </div>
+      </div>
+      <div class="fin-sum-box lead">
+        <div class="k">Lucro Líquido Real</div>
+        <div class="v${netCls}">${netDay != null ? eurSigned(netDay) : "—"}<small style="font-size:.55em;color:var(--muted)"> /dia</small></div>
+        <div class="sub${netCls}">${netDay != null ? `≈ ${eurSigned(netDay * 30)} /mês` : "—"}</div>
+      </div>
+    </div>`;
+
+  const inp = document.getElementById("tariff-in");
+  if (inp) {
+    inp.onchange = () => {
+      try { localStorage.setItem("minerador.tariff", inp.value); } catch (e) {}
+      if (window.lastSnap) renderFinSummary(window.lastSnap);
+    };
+  }
+  const rst = document.getElementById("tariff-reset");
+  if (rst) {
+    rst.onclick = () => {
+      try { localStorage.removeItem("minerador.tariff"); } catch (e) {}
+      if (window.lastSnap) renderFinSummary(window.lastSnap);
+    };
+  }
+}
+
 async function refresh() {
   try {
     const r = await fetch("/api/status", { cache: "no-store" });
@@ -2230,6 +2387,28 @@ async function refresh() {
     btcEur = s.market?.btc_eur ?? null;
     document.getElementById("totals").innerHTML = totalsHtml(s.totals, s);
     document.getElementById("totals").setAttribute("aria-live", "polite");
+    renderFinSummary(s);
+    const pingEl = document.getElementById("meta-ping");
+    if (pingEl) {
+      const pm = s.totals?.pool_ping_ms;
+      if (pm != null) {
+        const cls = pm < 50 ? "ok" : pm <= 120 ? "warn" : "bad";
+        pingEl.className = `meta-pill ${cls}`;
+        pingEl.title = s.totals.pool_ping_host ? `Latência TCP até ${s.totals.pool_ping_host}` : "Latência da pool";
+        pingEl.innerHTML = `<i aria-hidden="true"></i>Ping ${nf(pm, 0)} ms`;
+        pingEl.hidden = false;
+      } else { pingEl.hidden = true; }
+    }
+    const rejEl = document.getElementById("meta-rej");
+    if (rejEl) {
+      const rp = s.totals?.rejection_pct;
+      if (rp != null) {
+        const cls = rp < 1 ? "ok" : rp <= 3 ? "warn" : "bad";
+        rejEl.className = `meta-pill ${cls}`;
+        rejEl.innerHTML = `<i aria-hidden="true"></i>Rejeição ${nf(rp, 2)}%`;
+        rejEl.hidden = false;
+      } else { rejEl.hidden = true; }
+    }
     const visible = s.miners.filter(m => !m.hidden), hidden = s.miners.filter(m => m.hidden);
     hiddenIds = new Set(hidden.map(m => m.id));
     document.getElementById("bays").innerHTML = visible.map(bayHtml).join("");

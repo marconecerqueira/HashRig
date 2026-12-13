@@ -97,19 +97,23 @@ def parse(summary: dict, pools: dict | None = None, power: dict | None = None,
                 r.current_a = round(r.power_w / r.voltage_v, 2)
 
     if temps:
-        values: list[float] = []
+        board_maxes: list[float] = []
         for entry in temps.get("TEMPS") or []:
             if not isinstance(entry, dict):
                 continue
+            b_vals: list[float] = []
             for k, v in entry.items():
                 # As chaves variam por modelo (TopLeft, BottomRight, ...); ignora identificadores.
                 if "ID" in k.upper() or k.upper() == "TEMP":
                     continue
                 n = _num(v)
                 if n is not None and 0 < n < 150:
-                    values.append(n)
-        if values:
-            r.temp_max_c = max(values)
+                    b_vals.append(n)
+            if b_vals:
+                board_maxes.append(max(b_vals))
+        if board_maxes:
+            r.board_temps_c = board_maxes
+            r.temp_max_c = max(board_maxes)
 
     if fans:
         rpms, pcts = [], []

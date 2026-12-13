@@ -113,8 +113,8 @@ def luxos_response(cmd: str, param: str = "") -> dict:
         return {"STATUS": ok, "POWER": [{"Watts": round(wobble(watts, 0.01)), "Voltage": round(wobble(13.4, 0.004), 2), "PSU": True}], "id": 1}
     if cmd == "temps":
         return {"STATUS": ok, "TEMPS": [
-            {"ID": i, "TEMP": i, "TopLeft": round(wobble(62)), "TopRight": round(wobble(66)),
-             "BottomLeft": round(wobble(58)), "BottomRight": round(wobble(64))} for i in range(3)], "id": 1}
+            {"ID": i, "TEMP": i, "TopLeft": round(wobble(62 + i * 2)), "TopRight": round(wobble(65 + i * 2)),
+             "BottomLeft": round(wobble(58 + i * 2)), "BottomRight": round(wobble(63 + i * 2))} for i in range(3)], "id": 1}
     if cmd == "fans":
         return {"STATUS": ok, "FANS": [{"ID": i, "RPM": round(wobble(4200)), "Speed": 70} for i in range(4)], "id": 1}
     if cmd == "pools":

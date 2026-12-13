@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from contextlib import suppress
 from dataclasses import asdict
+from urllib.parse import urlparse
 
 import httpx
 
@@ -60,6 +62,9 @@ class Collector:
         self.rentals: dict[str, dict] = {}                 # id da máquina -> resumo financeiro
         self.own_finance: dict[str, dict] = {}             # id da máquina própria -> receita × energia
         self.btc_market: dict | None = None
+        self.bch_market: dict | None = None
+        self.pool_ping_ms: float | None = None
+        self.pool_ping_host: str | None = None
         self._worker_mode: dict[tuple[str, str], str] = {}  # (pool, worker) -> "solo" / "PPLNS"
         self.hidden: set[str] = db.hidden_miners() if db else set()   # cards fechados no painel
         self.rentals_done: list[dict] = db.rental_results() if db else []  # aluguéis terminados
@@ -127,8 +132,33 @@ class Collector:
         self._local_ready = True
         await self._update_best()
 
+    async def _measure_pool_ping(self) -> None:
+        """Mede a latência TCP (ms) da pool principal de forma leve."""
+        primary = next(iter(self.cfg.pools.values()), None)
+        if not primary:
+            return
+        u = urlparse(primary.base_url)
+        host = u.hostname
+        if not host:
+            return
+        port = u.port or (443 if u.scheme == "https" else 80)
+        t0 = time.monotonic()
+        try:
+            _, writer = await asyncio.wait_for(asyncio.open_connection(host, port), timeout=2.0)
+            self.pool_ping_ms = round((time.monotonic() - t0) * 1000, 1)
+            self.pool_ping_host = host
+            writer.close()
+            with suppress(Exception):
+                await writer.wait_closed()
+        except Exception:
+            self.pool_ping_ms = None
+            self.pool_ping_host = host
+
     async def poll_pools_once(self) -> None:
-        await asyncio.gather(*(self._safe(self._poll_pool(pid), pid) for pid in self.cfg.pools))
+        await asyncio.gather(
+            *(self._safe(self._poll_pool(pid), pid) for pid in self.cfg.pools),
+            self._safe(self._measure_pool_ping(), "pool_ping"),
+        )
         first = not self._pools_ready
         self._pools_ready = True
         await self._update_best()
@@ -246,7 +276,10 @@ class Collector:
     async def _coin_market(self, pool_id: str | None, btc: dict | None) -> dict | None:
         pool = self.cfg.pools.get(pool_id) if pool_id else None
         if pool and pool.type == "hashcommander":
-            return await self.market.bch_hashcommander(self._client, pool.base_url)
+            bch = await self.market.bch_hashcommander(self._client, pool.base_url)
+            if bch:
+                self.bch_market = bch
+            return bch
         return btc
 
     async def finance_once(self) -> None:
@@ -256,6 +289,12 @@ class Collector:
             return
         now = time.time()
         btc = self.btc_market = await self.market.btc(self._client)
+        for p in self.cfg.pools.values():
+            if p.type == "hashcommander":
+                bch = await self.market.bch_hashcommander(self._client, p.base_url)
+                if bch:
+                    self.bch_market = bch
+                break
         await self._own_finance(btc, now)
         await self._rentals_finance(btc, now)
 
@@ -418,6 +457,7 @@ class Collector:
         now = time.time()
         miners = []
         tot_hash = tot_power = 0.0
+        tot_acc = tot_rej = 0
         online = total = 0
         for m in self.cfg.miners:
             ts, local = self.local.get(m.id, (None, None))
@@ -431,6 +471,8 @@ class Collector:
             if local and local.online:
                 tot_hash += local.hashrate_ths or 0
                 tot_power += local.power_w or 0
+                tot_acc += local.accepted or 0
+                tot_rej += local.rejected or 0
             elif m.type in POOL_SIDE_TYPES and pw and pw.online:
                 tot_hash += pw.hashrate_ths
             host_label = (f"{m.host}:{m.port}" if m.host and m.port and m.port not in (80, 4028)
@@ -467,6 +509,7 @@ class Collector:
                     entry.update(asdict(pr))
             pools.append(entry)
 
+        rej_pct = round(tot_rej / (tot_acc + tot_rej) * 100, 2) if (tot_acc + tot_rej) > 0 else None
         return {
             "generated_at": now,
             "miners": miners,
@@ -474,9 +517,16 @@ class Collector:
             "alerts": self.alerts.summary() if self.alerts else None,
             "totals": {"hashrate_ths": tot_hash, "power_w": tot_power,
                        "online": online, "total": total, "finance": self._finance_totals(),
-                       "rentals": self._rental_totals()},
+                       "rentals": self._rental_totals(),
+                       "tariff_eur_kwh": self.cfg.energy_eur_kwh,
+                       "pool_ping_ms": self.pool_ping_ms,
+                       "pool_ping_host": self.pool_ping_host,
+                       "rejection_pct": rej_pct},
             "rentals_done": self.rentals_done,
-            "market": {"btc_eur": self.btc_market["price_eur"]} if self.btc_market else None,
+            "market": {
+                "btc_eur": self.btc_market["price_eur"] if self.btc_market else None,
+                "bch_eur": self.bch_market["price_eur"] if self.bch_market else None,
+            } if (self.btc_market or self.bch_market) else None,
         }
 
     def _finance_totals(self) -> dict | None:

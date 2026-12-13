@@ -35,6 +35,7 @@ def test_luxos_parse_full():
     assert r.uptime_s == 3600
     assert r.power_w == 3010 and r.power_measured is False
     assert r.temp_max_c == 71           # ignora ID/TEMP
+    assert r.board_temps_c == [71, 69]
     assert r.fan_rpm == [4200, 4100] and r.fan_pct == 70
     assert r.pool_user == "bc1qabc.s19"  # pega a pool com Stratum Active
     assert r.pool_alive is True

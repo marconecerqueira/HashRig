@@ -31,6 +31,7 @@ class LocalReading:
     expected_ths: float | None = None
     temp_max_c: float | None = None         # chip/placa mais quente
     temp_vr_c: float | None = None          # regulador de tensão (Bitaxe)
+    board_temps_c: list[float] = field(default_factory=list)  # temperatura por hashboard (HB1, HB2, HB3)
     power_w: float | None = None
     power_measured: bool | None = None      # False = estimado pelo firmware
     fan_rpm: list[int] = field(default_factory=list)
