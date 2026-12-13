@@ -137,6 +137,10 @@ def create_app(cfg: Config, start_collector: bool = True) -> FastAPI:
     async def block_pools() -> dict:
         return await blocks.pool_list()
 
+    @app.get("/api/mempool")
+    async def mempool_info() -> dict:
+        return await blocks.mempool_stats()
+
     # ------------------------------------------------------------------ ações do painel
     # Exigem o cabeçalho X-Minerador: um site qualquer aberto no navegador não consegue
     # mandá-lo para cá sem permissão (CORS), então não dá para fechar cards/alertas "por fora".

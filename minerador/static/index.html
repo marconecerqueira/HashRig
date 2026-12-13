@@ -1002,54 +1002,33 @@
     scrollbar-width: thin; scrollbar-color: rgba(74,222,128,.45) transparent; }
   .neo-row:focus-visible { outline: 2px solid var(--n); outline-offset: -4px; border-radius: 14px; }
   .neo-item { flex: 0 0 auto; width: calc(var(--s) * 1.6); text-align: center; scroll-snap-align: center; color: inherit; text-decoration: none !important; }
-  .neo-scene { position: relative; height: calc(var(--s) * 1.55); perspective: 1000px; }
-  .neo-float { position: absolute; left: 50%; top: calc(var(--s) * .2); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2);
-    transform-style: preserve-3d; z-index: 2; animation: neo-float 4.2s ease-in-out infinite alternate;
+  .neo-scene { position: relative; height: calc(var(--s) * 1.55); }
+  .neo-float { position: absolute; left: 50%; top: calc(var(--s) * .08); width: calc(var(--s) * 1.38); height: calc(var(--s) * 1.32);
+    margin-left: calc(var(--s) * -.69); z-index: 2; animation: neo-float 4.2s ease-in-out infinite alternate;
     animation-delay: calc(var(--t) * -1s + var(--o, 0s)); }
-  .neo-cube { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-16deg) rotateY(-24deg);
-    animation: neo-sway 9s ease-in-out infinite alternate; animation-delay: calc(var(--t) * -1s + var(--o, 0s) * 2); }
-  @keyframes neo-float { from { transform: translateY(4px); } to { transform: translateY(-9px); } }
-  @keyframes neo-sway { from { transform: rotateX(-15deg) rotateY(-30deg); } to { transform: rotateX(-18deg) rotateY(-17deg); } }
-  .neo .f { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    padding: 8px; line-height: 1.15; font-variant-numeric: tabular-nums; border: 1.5px solid rgba(74,222,128,.8); overflow: hidden;
-    background: linear-gradient(rgba(74,222,128,.11) 1px, transparent 1px) 0 0 / calc(var(--s) / 9) calc(var(--s) / 9),
-                linear-gradient(90deg, rgba(74,222,128,.11) 1px, transparent 1px) 0 0 / calc(var(--s) / 9) calc(var(--s) / 9),
-                linear-gradient(160deg, #0f3a24, #0a2418);
-    box-shadow: inset 0 0 26px rgba(74,222,128,.22), 0 0 20px rgba(74,222,128,.26); text-shadow: 0 0 8px rgba(74,222,128,.55); }
-  .neo .front { transform: translateZ(calc(var(--s) / 2)); }
-  .neo .right { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.78); }
-  .neo .top { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(1.12); }
-  .neo .front::before { content: ""; position: absolute; inset: 8px; pointer-events: none; --b: rgba(167,243,196,.9);
-    background: linear-gradient(var(--b), var(--b)) 0 0 / 14px 2px, linear-gradient(var(--b), var(--b)) 0 0 / 2px 14px,
-      linear-gradient(var(--b), var(--b)) 100% 0 / 14px 2px, linear-gradient(var(--b), var(--b)) 100% 0 / 2px 14px,
-      linear-gradient(var(--b), var(--b)) 0 100% / 14px 2px, linear-gradient(var(--b), var(--b)) 0 100% / 2px 14px,
-      linear-gradient(var(--b), var(--b)) 100% 100% / 14px 2px, linear-gradient(var(--b), var(--b)) 100% 100% / 2px 14px;
-    background-repeat: no-repeat; }
-  .neo .lbl { font: 600 max(8.5px, calc(var(--s) * .072)) var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--n-hi); }
-  .neo .lbl::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .45em; background: var(--n); box-shadow: 0 0 6px var(--n); vertical-align: .08em; }
-  .neo .big { font: 600 calc(var(--s) * .19) var(--cond); color: #fff; margin: 3px 0 2px; }
-  .neo .mid { font: 600 calc(var(--s) * .15) var(--cond); color: #fff; margin: 3px 0; }
-  .neo .soft { font-size: max(9px, calc(var(--s) * .078)); color: rgba(234,255,241,.75); }
-  .neo .txs { font-size: max(9.5px, calc(var(--s) * .085)); color: rgba(234,255,241,.85); margin-top: 2px; }
-  .neo .txs b { color: #fff; font-weight: 600; }
-  .neo .badge { margin-top: 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 7px;
-    font: 600 max(8.5px, calc(var(--s) * .072)) var(--cond); letter-spacing: .1em; text-transform: uppercase; color: #ffe6a6;
-    border: 1.5px solid var(--g); border-radius: 5px; background: rgba(227,179,65,.16); box-shadow: 0 0 12px rgba(227,179,65,.4); text-shadow: 0 0 6px rgba(227,179,65,.6); }
-  .neo .right .lbl, .neo .top .lbl { font-size: calc(var(--s) * .062); }
-  /* na fila: verde claro; o próximo bloco "respira" */
-  .neo-item.next .f { border-color: rgba(187,247,208,.95); text-shadow: 0 0 6px rgba(10,60,30,.6);
-    background: linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px) 0 0 / calc(var(--s) / 9) calc(var(--s) / 9),
-                linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px) 0 0 / calc(var(--s) / 9) calc(var(--s) / 9),
-                linear-gradient(160deg, #6fe39c, #2f9d5a);
-    box-shadow: inset 0 0 26px rgba(255,255,255,.18), 0 0 24px rgba(74,222,128,.5); }
-  .neo-item.next.later .f { filter: saturate(.75) brightness(.86); }
-  .neo-item.next.later .right { filter: saturate(.75) brightness(.7); }
-  .neo-item.next.first .f { animation: neo-breathe 3.2s ease-in-out infinite alternate; animation-delay: calc(var(--t) * -1s); }
-  .neo-item.next .lbl { color: #f0fff5; }
-  .neo-item.next .lbl::before { background: #f0fff5; }
-  .neo-item.next .soft, .neo-item.next .txs { color: rgba(255,255,255,.92); }
-  @keyframes neo-breathe { from { box-shadow: inset 0 0 26px rgba(255,255,255,.18), 0 0 22px rgba(74,222,128,.45); }
-                           to   { box-shadow: inset 0 0 34px rgba(255,255,255,.3), 0 0 46px rgba(74,222,128,.85); } }
+  .neo-cube { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .neo-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .neo-face { position: relative; z-index: 1; width: 84%; padding: 8px 6px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums;
+    border-radius: 10px; background: rgba(10, 17, 26, .68); border: 1px solid rgba(16, 185, 129, .28); }
+  .neo-item.next .neo-face { background: rgba(11, 42, 45, .62); border-color: rgba(56, 189, 248, .45); }
+  .neo-item.mine .neo-face, .neo-item.found .neo-face { border-color: rgba(250, 204, 21, .65); }
+  @keyframes neo-float { from { transform: translateY(3px); } to { transform: translateY(-7px); } }
+  .neo .lbl { font: 700 9.5px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--n-hi); }
+  .neo .lbl::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: var(--n); box-shadow: 0 0 6px var(--n); vertical-align: 1px; }
+  .neo .big { font: 700 20px/1.1 var(--mono); color: #fff; margin: 3px 0 2px; }
+  .neo .mid { font: 600 11.5px var(--mono); color: #34D399; margin: 1px 0; }
+  .neo .soft { font: 500 10.5px var(--mono); color: rgba(226, 232, 240, .86); }
+  .neo .txs { font: 500 10.5px var(--mono); color: rgba(226, 232, 240, .92); margin-top: 1px; }
+  .neo .txs b { color: #fff; font-weight: 700; }
+  .neo .badge { margin-top: 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 7px;
+    display: inline-flex; align-items: center; gap: 4px;
+    font: 700 10px var(--cond); letter-spacing: .06em; text-transform: uppercase; color: #FDE68A;
+    border: 1px solid rgba(250, 204, 21, .75); border-radius: 5px; background: rgba(227, 179, 65, .2); }
+  .neo-item.next.later .neo-face { opacity: .88; }
+  .neo-item.next .lbl { color: #7DD3FC; }
+  .neo-item.next .lbl::before { background: #38BDF8; box-shadow: 0 0 6px #38BDF8; }
+  .neo-item.next .soft, .neo-item.next .txs { color: rgba(240, 253, 250, .95); }
   /* anel no chão: elipse com marcas girando (dourado = minerado, verde = na fila) */
   .neo-ring { position: absolute; left: 50%; top: calc(var(--s) * .62); width: calc(var(--s) * 1.5); aspect-ratio: 1; margin-left: calc(var(--s) * -.75);
     transform: scaleY(.3); --rc: var(--g); z-index: 1; pointer-events: none; }
@@ -1377,7 +1356,7 @@
 
   <h2>Mempool</h2>
   <section class="mp" aria-label="Mempool ao vivo">
-    <div><h3>Taxa mínima</h3><div class="mp-val" id="mp-min">— <small>sat/vB</small></div></div>
+    <div><h3>Taxa mínima</h3><div class="mp-val" id="mp-min">— <small>sat/vB</small></div><div class="mp-sub" id="mp-fees" style="font:500 12px var(--mono);color:var(--muted);margin-top:3px"></div></div>
     <div><h3>Uso de memória</h3><div class="mp-mem" role="meter" aria-label="Uso de memória do mempool" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="mp-mem"><span style="width:0"></span><b>—</b></div></div>
     <div><h3>Não confirmado</h3><div class="mp-val" id="mp-count">— <small>Transações</small></div></div>
   </section>
@@ -2929,6 +2908,19 @@ function blockTags(b) {
     + (b.mine ? '<span class="tag mine">sua pool</span>' : "")
     + (b.found_by_me ? `<span class="tag found">${STAR_SVG}achado por você</span>` : b.paid_me ? '<span class="tag paid">pagou você</span>' : "");
 }
+function neoCubeSvg(pending, highlight) {
+  const stroke = pending ? "rgba(56,189,248,.8)" : highlight ? "#FACC15" : "#10B981";
+  const topFill = pending ? "rgba(56,189,248,.22)" : "#15293E";
+  const leftFill = pending ? "rgba(16,185,129,.22)" : "#0E1D2F";
+  const rightFill = pending ? "rgba(16,185,129,.12)" : "#091422";
+  const dash = pending ? ' stroke-dasharray="4 3"' : "";
+  return `<svg class="neo-svg" viewBox="0 0 160 156" aria-hidden="true">
+    <polygon points="80,6 150,40 80,74 10,40" fill="${topFill}" stroke="${stroke}" stroke-width="1.4"${dash}/>
+    <polygon points="10,40 80,74 80,148 10,114" fill="${leftFill}" stroke="${stroke}" stroke-width="1.4"${dash}/>
+    <polygon points="150,40 80,74 80,148 150,114" fill="${rightFill}" stroke="${stroke}" stroke-width="1.4"${dash}/>
+  </svg>`;
+}
+
 function neoMined(b, d, i, arrived) {
   const url = b.explorer_url || (b.hash ? `${d.mempool_url}/block/${b.hash}` : null);
   const tag = url ? "a" : "div";
@@ -2937,16 +2929,21 @@ function neoMined(b, d, i, arrived) {
   const attrs = url ? ` href="${esc(url)}" target="_blank" rel="noopener"` : "";
   const newTab = url ? '<span class="visually-hidden"> (abre em nova aba)</span>' : "";
   const tags = blockTags(b), logo = poolLogo(b);
+  const sizeMb = b.size != null ? `${nf(b.size / 1e6, 2)} MB` : "";
+  const feeTxt = b.median_fee != null ? `${feeFmt(b.median_fee)} sat/vB` : "";
+  const meta1 = [feeTxt, sizeMb].filter(Boolean).join(" · ");
   return `<${tag} class="neo-item mined${b.mine ? " mine" : ""}${b.found_by_me || b.paid_me ? " found" : ""}${arrived ? " arrived" : ""}"${attrs} style="--o:${-(i * .37).toFixed(2)}s">
     <div class="neo-scene" aria-hidden="true">
       <div class="neo-float"><div class="neo-cube">
-        <div class="f front"><div class="lbl">Altura do bloco</div><div class="big">${H(b.height)}</div>
-          <div class="soft" data-ago="${b.ts || ""}">${blockWhen(b.ts)}</div>${b.tx_count == null ? "" : `<div class="txs"><b>${H(b.tx_count)}</b> TX</div>`}
-          <div class="badge">${logo}${pool}</div></div>
-        <div class="f right"><div class="lbl">Recompensa</div><div class="mid">${btc(b.reward_sats)}</div><div class="soft">${coin}</div>
-          ${b.fees_sats != null ? `<div class="soft" style="margin-top:5px">taxas ${btc(b.fees_sats)}</div>` : ""}
-          ${b.median_fee != null ? `<div class="soft">mediana ${feeFmt(b.median_fee)} sat/vB</div>` : ""}</div>
-        <div class="f top"><div class="lbl">Achado em</div><div class="soft">${b.ts ? esc(fmtTime(b.ts, "", true)) : "—"}</div></div>
+        ${neoCubeSvg(false, b.mine || b.found_by_me || b.paid_me)}
+        <div class="neo-face">
+          <div class="lbl">Minerado</div>
+          <div class="big">${H(b.height)}</div>
+          ${meta1 ? `<div class="soft">${meta1}</div>` : ""}
+          ${b.tx_count == null ? "" : `<div class="txs"><b>${H(b.tx_count)}</b> TX</div>`}
+          <div class="mid">${btc(b.reward_sats)} ${coin}</div>
+          <div class="badge">${logo}${pool}</div>
+        </div>
       </div></div>
       <div class="neo-ring"><i></i></div>
     </div>
@@ -2959,18 +2956,20 @@ function neoMined(b, d, i, arrived) {
 function neoPending(p, d, nextHeight, subsidy) {
   const h = nextHeight ? H(nextHeight + p.index) + (p.blocks > 1 ? "+" : "") : (p.index ? `+${p.index + 1}` : "Próximo");
   const cap = p.index === 0 ? `${nf(subsidy, 3)} BTC subsídio + taxas` : p.blocks > 1 ? `mais ${p.blocks} blocos na fila` : `em ~${p.eta_min} min`;
+  const feeLine = p.fee_min != null ? `${feeFmt(p.fee_min)}–${feeFmt(p.fee_max)} sat/vB` : `~${feeFmt(p.median_fee)} sat/vB`;
+  const rewTxt = p.index === 0 ? `${nf(subsidy, 3)} BTC` : `+${btc(p.fees_sats)} BTC`;
   return `<a class="neo-item next${p.index === 0 ? " first" : " later"}" href="${esc(`${d.mempool_url}/mempool-block/${p.index}`)}" target="_blank" rel="noopener"
       style="--o:${(p.index * .41).toFixed(2)}s">
     <div class="neo-scene" aria-hidden="true">
       <div class="neo-float"><div class="neo-cube">
-        <div class="f front"><div class="lbl">${p.index === 0 ? "Próxima altura" : "Na fila"}</div><div class="big">${h}</div>
-          ${p.tx_count != null ? `<div class="txs"><b>${H(p.tx_count)}</b> TX esperando</div>` : ""}
-          <div class="soft">~${feeFmt(p.median_fee)} sat/vB</div></div>
-        <div class="f right"><div class="lbl">${p.index === 0 ? "Subsídio" : "Taxas"}</div>
-          ${p.index === 0 ? `<div class="mid">${nf(subsidy, 3)}</div><div class="soft">BTC + taxas</div><div class="soft" style="margin-top:5px">Cada hash conta</div>`
-            : `<div class="mid">${btc(p.fees_sats)}</div><div class="soft">BTC</div>`}
-          ${p.fee_min != null ? `<div class="soft">${feeFmt(p.fee_min)} – ${feeFmt(p.fee_max)} sat/vB</div>` : ""}</div>
-        <div class="f top"><div class="lbl">${p.index === 0 ? "Ao vivo" : "Projeção"}</div><div class="soft">${p.blocks > 1 ? "depois" : `em ~${p.eta_min} min`}</div></div>
+        ${neoCubeSvg(true, p.index === 0)}
+        <div class="neo-face">
+          <div class="lbl">${p.index === 0 ? "Na fila · Próximo" : "Na fila"}</div>
+          <div class="big">${h}</div>
+          <div class="soft">${feeLine}</div>
+          ${p.tx_count != null ? `<div class="txs"><b>${H(p.tx_count)}</b> TX</div>` : ""}
+          <div class="mid">${rewTxt}</div>
+        </div>
       </div></div>
       <div class="neo-ring"><i></i></div>
     </div>
@@ -3080,24 +3079,45 @@ function mpConnect() {
 function mpRenderInfo() {
   const i = mpInfo;
   if (!i) return;
-  const min = i.mempoolminfee != null ? i.mempoolminfee * 1e5 : null;         // BTC/kvB → sat/vB
-  document.getElementById("mp-min").innerHTML = `${min == null ? "—" : nf(min, 2)} <small>sat/vB</small>`;
-  document.getElementById("mp-count").innerHTML = `${i.size == null ? "—" : H(i.size)} <small>Transações</small>`;
+  const min = i.min_fee != null ? i.min_fee : (i.mempoolminfee != null ? i.mempoolminfee * 1e5 : null);
+  document.getElementById("mp-min").innerHTML = `${min == null ? "—" : nf(min, min < 10 ? 2 : 0)} <small>sat/vB</small>`;
+  const feesEl = document.getElementById("mp-fees");
+  if (feesEl && i.fastest_fee != null) {
+    feesEl.textContent = `Alta ${nf(i.fastest_fee, 0)} · Média ${nf(i.half_hour_fee, 0)} · Baixa ${nf(i.hour_fee, 0)} sat/vB`;
+  }
+  const cnt = i.count ?? i.size;
+  document.getElementById("mp-count").innerHTML = `${cnt == null ? "—" : H(cnt)} <small>Transações</small>`;
   const mem = document.getElementById("mp-mem");
-  if (i.usage != null && i.maxmempool) {
-    const pct = Math.min(100, i.usage / i.maxmempool * 100);
+  const usage = i.usage ?? i.vsize;
+  const maxMem = i.maxmempool ?? i.max_bytes ?? 300_000_000;
+  if (usage != null && maxMem) {
+    const pct = Math.min(100, usage / maxMem * 100);
     mem.querySelector("span").style.width = pct + "%";
-    mem.querySelector("b").textContent = `${Math.round(i.usage / 1e6)} MB / ${Math.round(i.maxmempool / 1e6)} MB`;
+    mem.querySelector("b").textContent = `${Math.round(usage / 1e6)} MB / ${Math.round(maxMem / 1e6)} MB`;
     mem.setAttribute("aria-valuenow", Math.round(pct));
   }
+}
+async function mpPoll() {
+  if (document.hidden) return;
+  try {
+    const r = await fetch("/api/mempool", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d.ok) {
+      mpInfo = { ...(mpInfo || {}), ...d };
+      mpRenderInfo();
+    }
+  } catch (e) {}
 }
 function mpStart() {
   if (mpStarted) return;
   mpStarted = true;
+  mpPoll();
+  setInterval(mpPoll, 30000);
   mpConnect();
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { const ws = mpWs; mpWs = null; ws?.close(); clearTimeout(mpRetryTimer); }   // aba escondida: desliga o ao vivo
-    else mpConnect();
+    else { mpPoll(); mpConnect(); }
   });
 }
 // ------------------------------------------------------------------ festa: bloco achado por máquina ou aluguel seu

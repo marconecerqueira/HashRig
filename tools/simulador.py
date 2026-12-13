@@ -268,6 +268,16 @@ def mem_prices():
     return {"time": int(time.time()), "USD": 65251, "EUR": 59332}
 
 
+@app.get("/mempool/api/mempool")
+def mem_stats():
+    return {"count": int(wobble(80669, .02)), "vsize": int(wobble(142_000_000, .02)), "total_fee": 124500000}
+
+
+@app.get("/mempool/api/v1/fees/recommended")
+def mem_fees():
+    return {"fastestFee": 4, "halfHourFee": 3, "hourFee": 2, "economyFee": 1, "minimumFee": 1}
+
+
 @app.get("/hc/api/blocks")
 def hc_blocks():
     return {"updated": int(time.time()), "blocks": [

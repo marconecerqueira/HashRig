@@ -259,3 +259,29 @@ class BlockFeed:
         if self.hc_pools:
             items.append({"slug": "hashcommander", "name": "Hash Commander (BCH)", "blocks": None})
         return {"pools": items, "error": err}
+
+    async def mempool_stats(self) -> dict:
+        """Dados atuais do mempool (taxa mínima, prioridades, uso de memória e transações) com cache de 30s."""
+        async def fetch():
+            mp_resp, fee_resp = await asyncio.gather(
+                self.client.get(f"{self.base}/api/mempool", timeout=10),
+                self.client.get(f"{self.base}/api/v1/fees/recommended", timeout=10),
+            )
+            mp_resp.raise_for_status()
+            fee_resp.raise_for_status()
+            mp = mp_resp.json()
+            fees = fee_resp.json()
+            vsize = mp.get("vsize")
+            # O mempool padrão do Bitcoin Core tem 300 MB; vsize é em vBytes.
+            return {
+                "count": mp.get("count"),
+                "vsize": vsize,
+                "max_bytes": 300_000_000,
+                "total_fee": mp.get("total_fee"),
+                "min_fee": fees.get("minimumFee"),
+                "fastest_fee": fees.get("fastestFee"),
+                "half_hour_fee": fees.get("halfHourFee"),
+                "hour_fee": fees.get("hourFee"),
+            }
+        data, err = await self._cached("mempool_stats", 30.0, fetch)
+        return {"ok": data is not None, **(data or {}), "error": err}
