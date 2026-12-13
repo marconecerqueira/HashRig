@@ -21,18 +21,19 @@ Variáveis definidas no topo de `index.html`. Não invente cores novas fora dos 
 
 | Token | Uso | Modo escuro (`prefers-color-scheme: dark`) |
 |-------|-----|--------------------------------------------|
-| `--page` | Fundo da página | `#0F172A` |
-| `--surface` | Fundo de cartões/diálogos | `#1B2336` |
+| `--page` | Fundo da página | `#0A111A` |
+| `--surface` | Fundo de cartões/diálogos | `#111C2A` |
 | `--ink` | Texto principal | `#F8FAFC` |
 | `--ink-2` | Texto secundário | `#CBD5E1` |
 | `--muted` | Texto auxiliar (mínimo WCAG AA 4.5:1) | `#94A3B8` |
-| `--hair` | Bordas finas | `#2E3B52` |
-| `--track` | Fundo de barras/métricas | `#272F42` |
-| `--good` / `--good-text` | Sucesso / positivo | `#22C55E` / `#4ADE80` |
+| `--hair` | Bordas finas | `#1E2E42` |
+| `--track` | Fundo de barras/métricas | `#192638` |
+| `--good` / `--good-text` | Sucesso / positivo | `#10B981` / `#34D399` |
 | `--warning` | Atenção | `#FAB219` |
 | `--serious` | Sério | `#FB923C` |
-| `--critical` / `--loss-text` | Crítico / negativo | `#DC2626` / `#F87171` |
-| `--accent` | Destaque, links, foco | `#22C55E` |
+| `--critical` / `--loss-text` | Crítico / negativo | `#EF4444` / `#F87171` |
+| `--accent` | Destaque, links, foco | `#10B981` |
+| `--cyan` | Fluxo de ar / telemetria | `#38BDF8` |
 | `--glass` | Cartão vidro (72% superfície) | `color-mix(...)` |
 | `--glass-edge` | Borda dos cartões vidro | `color-mix(...)` |
 
@@ -46,7 +47,7 @@ Variáveis definidas no topo de `index.html`. Não invente cores novas fora dos 
 - Fonte condensada: **Barlow Semi Condensed** (títulos, números grandes, métricas).
 - Tamanho base: `15px/1.45`.
 - Títulos de seção (`h2`): maiúsculas, espaçadas (`letter-spacing: .14em`), cor `--ink-2`.
-- Números em colunas: `font-variant-numeric: tabular-nums` (classes `.num`, `.v`).
+- Números em colunas e telemetria (TH/s, €, Watts, datas): fonte monoespaçada (`--mono`) com `font-variant-numeric: tabular-nums` (`.num`, `.v`, `.hb-num`, `.nq2-hash b`, `.totals .v`, `.fin-cmp-val`).
 
 ---
 
