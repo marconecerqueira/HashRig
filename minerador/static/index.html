@@ -494,8 +494,9 @@
   .nq2-liq .body { position: absolute; left: 0; right: 0; bottom: 0;
     background: linear-gradient(180deg, color-mix(in srgb, var(--liq-1) 85%, transparent), var(--liq-2));
     transition: height .6s ease; }
-  .nq2-liq svg.wave { position: absolute; left: 0; width: 200%; height: 16px; color: var(--liq-1); opacity: .9;
+  .nq2-liq svg.wave { position: absolute; left: 0; width: 200%; max-width: none; height: 16px; color: var(--liq-1); opacity: .92;
     animation: nq2-wave 3.4s linear infinite; animation-delay: calc(var(--t, 0) * -1s); will-change: transform; }
+  .nq2-liq svg.wave.w2 { opacity: .42; animation-duration: 5.2s; animation-direction: reverse; }
   @keyframes nq2-wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   .nq2-liq .bub { position: absolute; border-radius: 50%; background: rgba(255,255,255,.65);
     animation: nq2-bub 2.8s ease-in infinite; will-change: transform, opacity; }
@@ -1726,7 +1727,7 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
   const tempTile = temp != null
     ? `<div class="nq2-tile nq2-temp ${tempBand}">
         <div class="nq2-temp-head"><div class="nq2-tempv">${nf(temp, 0)}°C</div><span class="nq2-temp-tag">${tempBandTxt}</span></div>
-        <div class="nq2-liq"><div class="body" style="height:${tempPct}%"></div>${NQ2_WAVE.replace('class="wave"', `class="wave" style="bottom:calc(${tempPct}% - 4px)"`)}
+        <div class="nq2-liq"><div class="body" style="height:${tempPct}%"></div>${NQ2_WAVE.replace('class="wave"', `class="wave w2" style="bottom:calc(${tempPct}% - 2px)"`)}${NQ2_WAVE.replace('class="wave"', `class="wave w1" style="bottom:calc(${tempPct}% - 4px)"`)}
           <i class="bub" style="width:5px;height:5px;left:22%;bottom:10%;animation-delay:-.3s"></i>
           <i class="bub" style="width:4px;height:4px;left:60%;bottom:14%;animation-delay:-1.2s"></i>
           <i class="bub" style="width:4.5px;height:4.5px;left:42%;bottom:8%;animation-delay:-2.0s"></i></div>
