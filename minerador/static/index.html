@@ -84,6 +84,17 @@
   .rack::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background: url(/static/assets/header-mesh.png) center / cover no-repeat; opacity: .07; }
   @media (prefers-color-scheme: dark) { .rack::before { opacity: .24; } }
+  html.natal .rack::before { background-image: url(/static/assets/header-mesh-natal.png); opacity: .12; }
+  @media (prefers-color-scheme: dark) { html.natal .rack::before { opacity: .34; } }
+  html.natal .rack { box-shadow: inset 0 2px 0 rgba(250,204,21,.55), inset 0 0 0 1px color-mix(in srgb, #10B981 30%, var(--hair)); }
+  .natal-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    font: 600 12px var(--cond); letter-spacing: .04em; color: #FDE68A;
+    background: rgba(250,204,21,.12); box-shadow: inset 0 0 0 1px rgba(250,204,21,.38); white-space: nowrap; }
+  .natal-pill[hidden] { display: none; }
+  @media (prefers-color-scheme: light) { .natal-pill { color: #92400E; background: rgba(250,204,21,.22); } }
+  #natal-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  html.leve #natal-snow { display: none; }
+  @media (prefers-reduced-motion: reduce) { #natal-snow { display: none; } }
   .rack > * { position: relative; z-index: 1; }
   .rack-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .rack-brand { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -1285,6 +1296,7 @@
           <div class="live" id="updated" aria-live="polite"><i id="live-led"></i><span>Conectando…</span></div>
           <span class="meta-pill" id="meta-ping" hidden></span>
           <span class="meta-pill" id="meta-rej" hidden></span>
+          <span class="natal-pill" id="natal-pill" hidden>🎄 Boas Festas · até 06/01</span>
           <button class="leve-btn" id="leve-btn" type="button" aria-pressed="false" aria-label="Alternar modo leve (desliga animações para poupar memória e bateria; os dados continuam ao vivo)">
             <span class="sw" aria-hidden="true"></span>Modo leve</button>
         </div>
@@ -1845,10 +1857,11 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
   const hasLocal = !["pool_only", "rental"].includes(m.type);
   const phase = (performance.now() / 1000).toFixed(2);
   const cardLabel = `${esc(m.name)}, ${liveLabel.toLowerCase()}, ${ths != null ? `${hv} ${hu}` : "sem leitura de hashrate"}`;
+  const isNatal = document.documentElement.classList.contains("natal");
   const renderSrc = /bitaxe|nerdqaxe/i.test(`${m.id} ${m.name} ${L?.model || ""}`) || m.type === "axeos"
-    ? "/static/bitaxe-online.png"
+    ? (isNatal ? "/static/bitaxe-natal.png" : "/static/bitaxe-online.png")
     : (/s19|antminer|luxos/i.test(`${m.id} ${m.name} ${L?.model || ""} ${m.type}`)
-      ? "/static/antminer-s19-offline.png" : "");
+      ? (isNatal ? "/static/antminer-s19-natal.png" : "/static/antminer-s19-offline.png") : "");
   const renderImg = renderSrc
     ? `<img class="nq2-render${m.status === "offline" ? " off" : ""}" src="${renderSrc}" alt="" aria-hidden="true" width="76" height="76" loading="lazy"/>` : "";
   const rejTotal = online && L?.accepted != null ? (L.accepted + (L.rejected ?? 0)) : 0;
@@ -2700,7 +2713,71 @@ function setLeve(v) {
   document.getElementById("leve-btn").setAttribute("aria-pressed", String(v));
   try { localStorage.setItem("minerador.leve", v ? "1" : "0"); } catch (e) {}
   globeKick();
+  if (typeof snowKick === "function") snowKick();
 }
+
+// ------------------------------------------------------------------ tema sazonal de Natal & Dia de Reis (18/12 a 06/01)
+function isNatalPeriod(d = new Date()) {
+  const p = new URLSearchParams(location.search).get("natal");
+  if (p === "1") return true;
+  if (p === "0") return false;
+  const m = d.getMonth() + 1, day = d.getDate();
+  return m === 12 || (m === 1 && day <= 6);
+}
+let snowKick = null;
+(function initNatalTheme() {
+  const active = isNatalPeriod();
+  document.documentElement.classList.toggle("natal", active);
+  const pill = document.getElementById("natal-pill");
+  if (pill) pill.hidden = !active;
+  if (!active) return;
+
+  const cv = document.createElement("canvas");
+  cv.id = "natal-snow";
+  cv.setAttribute("aria-hidden", "true");
+  document.body.prepend(cv);
+  const ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let W = 0, Hh = 0, raf = 0, last = 0;
+  const resize = () => {
+    W = window.innerWidth; Hh = window.innerHeight;
+    cv.width = W * dpr; cv.height = Hh * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+  const flakes = Array.from({ length: 28 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * Hh,
+    r: 1.2 + Math.random() * 2.2,
+    vy: 14 + Math.random() * 22,
+    vx: (Math.random() - 0.5) * 10,
+    a: 0.22 + Math.random() * 0.35,
+  }));
+  const still = () => leve || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(now) {
+    if (still()) { raf = 0; ctx.clearRect(0, 0, W, Hh); return; }
+    raf = requestAnimationFrame(frame);
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    last = now;
+    ctx.clearRect(0, 0, W, Hh);
+    for (const f of flakes) {
+      f.y += f.vy * dt;
+      f.x += (f.vx + Math.sin(now * 0.0008 + f.y * 0.02) * 8) * dt;
+      if (f.y > Hh + 8) { f.y = -8; f.x = Math.random() * W; }
+      if (f.x < -8) f.x = W + 8; else if (f.x > W + 8) f.x = -8;
+      ctx.globalAlpha = f.a;
+      ctx.fillStyle = "#E2E8F0";
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  snowKick = () => { if (!still() && !raf) { last = 0; raf = requestAnimationFrame(frame); } };
+  document.addEventListener("visibilitychange", snowKick);
+  snowKick();
+})();
 document.getElementById("leve-btn").addEventListener("click", () => setLeve(!leve));
 
 // logo ASIC vetorial: sem partículas; pausa a rotação fora da tela e no modo leve.
