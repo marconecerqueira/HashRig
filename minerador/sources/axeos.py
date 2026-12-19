@@ -49,6 +49,9 @@ def parse(info: dict) -> LocalReading:
     r.best_diff = _num(info.get("bestDiff"))
 
     url, port = info.get("stratumURL"), info.get("stratumPort")
+    # Na reserva, o stratumURL continua a ser o principal: vale o endereço da reserva.
+    if info.get("isUsingFallbackStratum") and info.get("fallbackStratumURL"):
+        url, port = info.get("fallbackStratumURL"), info.get("fallbackStratumPort")
     r.pool_url = f"{url}:{port}" if url and port else url
     r.pool_user = info.get("stratumUser")
 

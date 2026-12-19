@@ -1407,6 +1407,14 @@ const STATUS = {
 };
 const TYPE_LABEL = { luxos: "LuxOS", axeos: "AxeOS", pool_only: "Só pela pool", rental: "Aluguel de hashrate" };
 let POOL_LABEL = {};                   // id da pool no config -> nome legível
+// Public Pool no seu próprio node: endereço da rede de casa na porta 2018.
+const OWN_NODE = /^(?:192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|[\w-]+\.local):2018$/i;
+// O endereço que a máquina está a usar manda; o nome do config fica para quem não informa.
+function activePool(m) {
+  const url = (m.local?.online && m.local.pool_url || "").replace(/^[a-z0-9+]+:\/\//i, "");
+  if (OWN_NODE.test(url)) return "Meu node";
+  return POOL_LABEL[m.pool] || m.pool || url.replace(/:\d+$/, "") || "—";
+}
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nf = (v, d = 1) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -1763,7 +1771,7 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
   const ampA = online ? (L.current_a ?? (power != null && (L.voltage_v || voltIsEst) ? power / (L.voltage_v || 12.0) : null)) : null;
 
   const coinChip = m.coin === "BCH" ? "BCH" : "BTC";
-  const poolLabel = POOL_LABEL[m.pool] || m.pool || "—";
+  const poolLabel = activePool(m);
   const sharesChip = online && L?.accepted != null
     ? `<span class="nq2-shares">Shares: ${L.accepted.toLocaleString("pt-BR")} <small>· ${L.rejected ?? 0} rej.</small></span>` : "";
 
