@@ -14,6 +14,12 @@ import httpx
 
 from .sources import luxos
 
+
+def _worker_from_user(user: str | None) -> str | None:
+    if not user or "." not in user:
+        return None
+    return user.split(".", 1)[1] or None
+
 MAX_HOSTS = 1024        # uma rede de casa/hosting é /24 (254 endereços); acima disso é engano
 
 
@@ -39,8 +45,14 @@ def axeos_found(host: str, info) -> dict | None:
     if not isinstance(info, dict) or not ("ASICModel" in info or "hashRate" in info):
         return None
     model = " ".join(str(x) for x in (info.get("ASICModel"), info.get("boardVersion")) if x)
-    return {"type": "axeos", "host": host, "name": str(info.get("hostname") or "Bitaxe"),
-            "model": model or None, "firmware": info.get("axeOSVersion") or info.get("version")}
+    out = {"type": "axeos", "host": host, "name": str(info.get("hostname") or "Bitaxe"),
+           "model": model or None, "firmware": info.get("axeOSVersion") or info.get("version")}
+    worker = _worker_from_user(info.get("stratumUser"))
+    if worker:
+        out["worker"] = worker
+    if info.get("stratumURL"):
+        out["pool_url"] = info.get("stratumURL")
+    return out
 
 
 def luxos_found(host: str, version) -> dict | None:

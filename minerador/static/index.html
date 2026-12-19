@@ -1767,15 +1767,21 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
   const sharesChip = online && L?.accepted != null
     ? `<span class="nq2-shares">Shares: ${L.accepted.toLocaleString("pt-BR")} <small>· ${L.rejected ?? 0} rej.</small></span>` : "";
 
-  const fanTile = fanRpm != null
+  const fanTile = (fanRpm != null && (fanRpm > 0 || fanPct == null || fanPct === 0))
     ? `<div class="nq2-tile fan">
         <div class="nq2-fanring">${NQ2_FAN}</div>
         <div class="nq2-fanv">${nf(fanRpm, 0)}<small>RPM</small></div>
         ${fanPct != null ? `<div class="nq2-tilesub">${nf(fanPct, 0)}% da ventoinha</div>` : ""}
       </div>`
-    : `<div class="nq2-tile fan empty">
-        <div class="nq2-fanring" style="box-shadow:inset 0 0 0 2px var(--hair)">${NQ2_FAN}</div>
-        <div class="nq2-fanv">—<small>RPM</small></div></div>`;
+    : fanPct != null
+      ? `<div class="nq2-tile fan">
+          <div class="nq2-fanring">${NQ2_FAN}</div>
+          <div class="nq2-fanv">${nf(fanPct, 0)}<small>%</small></div>
+          <div class="nq2-tilesub">velocidade da ventoinha</div>
+        </div>`
+      : `<div class="nq2-tile fan empty">
+          <div class="nq2-fanring" style="box-shadow:inset 0 0 0 2px var(--hair)">${NQ2_FAN}</div>
+          <div class="nq2-fanv">—<small>RPM</small></div></div>`;
 
   const hbBars = L?.board_temps_c?.length
     ? `<div class="hb-bars" aria-label="Temperatura por hashboard">${L.board_temps_c.slice(0, 3).map((bt, idx) => {
@@ -2149,12 +2155,14 @@ async function act(url, body) {        // ações do painel (fechar card / alert
   } catch (e) { uiToast("Sem conexão com o painel", "Tente novamente em alguns segundos.", true); }
   await refresh();
 }
+let showOffline = false;
 document.addEventListener("click", ev => {
   const b = ev.target.closest("button");
   if (!b) return;
   if (b.dataset.ctl) openControl(b.dataset.ctl);
   else if (b.dataset.hide) act(`/api/miners/${encodeURIComponent(b.dataset.hide)}/hide`);
   else if (b.hasAttribute("data-showall")) Promise.all([...hiddenIds].map(id => fetch(`/api/miners/${encodeURIComponent(id)}/show`, { method: "POST", headers: { "X-Minerador": "1" } }))).then(refresh);
+  else if (b.hasAttribute("data-toggle-offline")) { showOffline = !showOffline; refresh(); }
   else if (b.dataset.ack) { b.closest(".al")?.remove(); act("/api/alerts/ack", { key: b.dataset.ack }); }
 });
 // ------------------------------------------------------------------ controle remoto (Fase 4)
@@ -2412,13 +2420,24 @@ async function refresh() {
         rejEl.hidden = false;
       } else { rejEl.hidden = true; }
     }
-    const visible = s.miners.filter(m => !m.hidden), hidden = s.miners.filter(m => m.hidden);
+    const isOnline = m => m.status === "online" || m.status === "warning";
+    const visible = s.miners.filter(m => !m.hidden && (showOffline || isOnline(m)));
+    const offHidden = s.miners.filter(m => !m.hidden && !isOnline(m));
+    const hidden = s.miners.filter(m => m.hidden);
     hiddenIds = new Set(hidden.map(m => m.id));
     document.getElementById("bays").innerHTML = visible.map(bayHtml).join("");
     const t = Date.now();
-    document.getElementById("miners").innerHTML = visible.length ? visible.map(m => minerCard(m, t)).join("") : '<div class="empty">Nenhuma máquina visível</div>';
-    document.getElementById("miners-hidden").innerHTML = hidden.length
-      ? `${hidden.length === 1 ? "Aluguel encerrado fechado" : "Aluguéis encerrados fechados"}: ${hidden.map(m => esc(m.name)).join(", ")}. <button class="linkbtn" data-showall aria-label="Mostrar de novo todos os aluguéis encerrados">Mostrar de novo</button>` : "";
+    document.getElementById("miners").innerHTML = visible.length ? visible.map(m => minerCard(m, t)).join("") : '<div class="empty">Nenhuma máquina ou aluguel online no momento</div>';
+    const notes = [];
+    if (offHidden.length) {
+      notes.push(showOffline
+        ? `<button class="linkbtn" data-toggle-offline>Ocultar offline/inativos (${offHidden.length})</button>`
+        : `${offHidden.length} ${offHidden.length === 1 ? "offline/inativo oculto" : "offline/inativos ocultos"} · <button class="linkbtn" data-toggle-offline>Mostrar todos</button>`);
+    }
+    if (hidden.length) {
+      notes.push(`${hidden.length === 1 ? "Aluguel encerrado fechado" : "Aluguéis encerrados fechados"}: ${hidden.map(m => esc(m.name)).join(", ")}. <button class="linkbtn" data-showall aria-label="Mostrar de novo todos os aluguéis encerrados">Mostrar de novo</button>`);
+    }
+    document.getElementById("miners-hidden").innerHTML = notes.join(" · ");
     document.getElementById("ledger").innerHTML = ledgerHtml(s.rentals_done);
     liveThs = s.totals?.hashrate_ths ?? null;
     if (hist) drawChart();

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from contextlib import suppress
 from dataclasses import asdict
@@ -12,6 +13,7 @@ from urllib.parse import urlparse
 import httpx
 
 from .config import Config, MinerConfig
+from . import discover
 from .alerts import AlertEngine
 from .db import Database
 from . import control as ctl
@@ -377,14 +379,74 @@ class Collector:
             if n:
                 log.info("limpeza: %d leituras antigas removidas", n)
 
+    async def discover_lan_once(self) -> None:
+        """Procura mineradores AxeOS/LuxOS na rede local e ativa leitura de temperatura/ventoinha."""
+        try:
+            net = discover.local_network()
+            found = await discover.scan(net)
+        except Exception as e:
+            log.debug("descoberta na rede indisponível: %s", e)
+            return
+        if not found:
+            return
+
+        changed = False
+        taken_ids = {m.id for m in self.cfg.miners}
+        for d in found:
+            d_host = d["host"]
+            d_type = d["type"]
+            d_port = 80 if d_type == "axeos" else 4028
+            d_worker = (d.get("worker") or "").strip().lower()
+            d_name = (d.get("name") or "").strip().lower()
+
+            match = next((m for m in self.cfg.miners if m.host == d_host), None)
+            if match is None and d_worker:
+                match = next((m for m in self.cfg.miners
+                              if m.type != "rental" and (m.worker or "").strip().lower() == d_worker), None)
+            if match is None and d_name:
+                match = next((m for m in self.cfg.miners
+                              if m.type != "rental" and m.name.strip().lower() == d_name), None)
+
+            if match is not None:
+                _, prev = self.local.get(match.id, (None, None))
+                can_rebind = match.type == "pool_only" or not match.host or (prev is not None and not prev.online)
+                if can_rebind and (match.type != d_type or match.host != d_host):
+                    log.info("descoberta automática: %s -> %s (%s)", match.id, d_host, d_type)
+                    match.type = d_type
+                    match.host = d_host
+                    match.port = d_port
+                    changed = True
+                continue
+
+            base = re.sub(r"[^a-z0-9]+", "-", (d.get("name") or d.get("worker") or d_type).lower()).strip("-") or d_type
+            mid, n = base, 2
+            while mid in taken_ids:
+                mid, n = f"{base}-{n}", n + 1
+            taken_ids.add(mid)
+
+            pool_url = (d.get("pool_url") or "").lower()
+            pool_id = next((pid for pid, p in self.cfg.pools.items()
+                            if pool_url and pool_url in p.base_url.lower()), None)
+            log.info("nova máquina detectada na rede: %s (%s) em %s", d.get("name") or mid, d_type, d_host)
+            self.cfg.miners.append(MinerConfig(
+                id=mid, name=d.get("name") or mid, type=d_type, host=d_host, port=d_port,
+                pool=pool_id, worker=d.get("worker"),
+            ))
+            changed = True
+
+        if changed:
+            await self._safe(self.poll_local_once(), "coleta_descoberta")
+
     async def run(self) -> None:
         async with httpx.AsyncClient(headers={"User-Agent": "minerador/0.1"},
                                      follow_redirects=True) as client:
             self._client = client
             try:
+                await self._safe(self.discover_lan_once(), "descoberta")
                 await asyncio.gather(
                     self._loop(self.poll_local_once, self.cfg.local_interval),
                     self._loop(self.poll_pools_once, self.cfg.pool_interval),
+                    self._loop(lambda: self._safe(self.discover_lan_once(), "descoberta"), 180),
                     self._loop(lambda: self._safe(self.prune_once(), "limpeza"), 3600),
                     self._loop(lambda: self._safe(self.finance_once(), "financeiro"), 60),
                     self._loop(lambda: self._safe(self.evaluate_alerts_once(), "alertas"),
