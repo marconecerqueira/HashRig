@@ -6,6 +6,8 @@ Unidades: hashRate* em GH/s, temp/vrTemp em °C, power em W.
 
 from __future__ import annotations
 
+import time
+
 import httpx
 
 from ..models import LocalReading, parse_number, describe_error
@@ -48,6 +50,10 @@ def parse(info: dict) -> LocalReading:
     # bestDiff: string formatada ("4.29G") até a v2.10, número a partir da v2.11.
     r.best_diff = _num(info.get("bestDiff"))
 
+    pools = (info.get("stratum") or {}).get("pools") or [{}]
+    ping = _num((pools[0] or {}).get("pingRtt"))
+    r.pool_ping_ms = ping if ping and ping > 0 else None
+
     url, port = info.get("stratumURL"), info.get("stratumPort")
     # Na reserva, o stratumURL continua a ser o principal: vale o endereço da reserva.
     if info.get("isUsingFallbackStratum") and info.get("fallbackStratumURL"):
@@ -86,9 +92,13 @@ async def fetch(client: httpx.AsyncClient, host: str, port: int = 80,
                 timeout: float = 5.0) -> LocalReading:
     base = f"http://{host}" if port in (None, 80) else f"http://{host}:{port}"
     try:
+        t0 = time.perf_counter()
         resp = await client.get(f"{base}/api/system/info", timeout=timeout)
+        latency = (time.perf_counter() - t0) * 1000
         resp.raise_for_status()
         info = resp.json()
     except (httpx.HTTPError, ValueError) as e:
         return LocalReading(online=False, error=f"sem resposta da API AxeOS: {describe_error(e)}")
-    return parse(info)
+    r = parse(info)
+    r.latency_ms = latency
+    return r

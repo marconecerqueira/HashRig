@@ -67,6 +67,7 @@ class Config:
     energy_eur_kwh: float | None = None     # [finance]: tarifa de energia
     location: dict | None = None            # [location]: local fixo do cartão de tempo (senão, o do aparelho)
     leda: dict | None = None                # [leda]: assistente de voz (Gemini); None = desligada
+    node_url: str = "http://127.0.0.1:3006"  # [node]: Mempool do seu node; sem resposta, sem cartão
 
 
 def _positive(m: dict, key: str, mid: str, where: str | None = None) -> float | None:
@@ -238,4 +239,5 @@ def parse_config(raw: dict, base_dir: Path | None = None) -> Config:
         energy_eur_kwh=energy,
         location=_location(raw),
         leda=leda,
+        node_url=str(raw.get("node", {}).get("url", "http://127.0.0.1:3006")).rstrip("/"),
     )

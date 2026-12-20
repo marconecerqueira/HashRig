@@ -29,6 +29,8 @@ class LocalReading:
     hashrate_ths: float | None = None       # instantâneo
     hashrate_avg_ths: float | None = None   # média (LuxOS: desde o início; AxeOS: 1h)
     expected_ths: float | None = None
+    latency_ms: float | None = None         # tempo de resposta da máquina na rede de casa
+    pool_ping_ms: float | None = None       # ping que a máquina informa ao pool (pingRtt)
     temp_max_c: float | None = None         # chip/placa mais quente
     temp_vr_c: float | None = None          # regulador de tensão (Bitaxe)
     board_temps_c: list[float] = field(default_factory=list)  # temperatura por hashboard (HB1, HB2, HB3)

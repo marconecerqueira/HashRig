@@ -6,6 +6,8 @@ import asyncio
 import base64
 import binascii
 import ipaddress
+import time
+import httpx
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
@@ -15,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .alerts import AlertEngine, TelegramNotifier
+from .sources import node
 from .blocks import BlockFeed
 from .collector import Collector
 from .control import ControlError
@@ -136,6 +139,17 @@ def create_app(cfg: Config, start_collector: bool = True) -> FastAPI:
     @app.get("/api/blocks/pools")
     async def block_pools() -> dict:
         return await blocks.pool_list()
+
+    node_cache: dict = {"at": 0.0, "value": None}
+
+    @app.get("/api/node")
+    async def own_node() -> dict:
+        """Dados do seu node; node = null quando não há Mempool local."""
+        if cfg.node_url and time.monotonic() - node_cache["at"] > 20:
+            async with httpx.AsyncClient() as client:
+                node_cache["value"] = await node.fetch(client, cfg.node_url, cfg.mempool_url)
+            node_cache["at"] = time.monotonic()
+        return {"node": node_cache["value"]}
 
     @app.get("/api/mempool")
     async def mempool_info() -> dict:

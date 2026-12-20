@@ -348,6 +348,26 @@ def mem_block_by_hash(block_hash: str):
     return mem_block(h, "unknown", "Unknown", time.time() - (tip() - h) * 600, ADDR)
 
 
+@app.get("/mempool/api/v1/backend-info")
+def mem_backend():
+    return {"version": "3.3.2", "coreVersion": "/Satoshi:32.1.0/"}
+
+
+@app.get("/mempool/api/v1/init-data")
+def mem_init():
+    return {"mempoolInfo": {"size": 60000, "usage": 140_000_000, "maxmempool": 300_000_000}}
+
+
+@app.get("/mempool/api/v1/difficulty-adjustment")
+def mem_difficulty():
+    return {"difficultyChange": -2.2, "remainingBlocks": 900, "estimatedRetargetDate": int(time.time() + 6e5) * 1000}
+
+
+@app.get("/mempool/api/v1/mining/hashrate/3d")
+def mem_hashrate():
+    return {"currentHashrate": 866e18}
+
+
 async def main(lux_port: int, http_port: int) -> None:
     server = await asyncio.start_server(handle_luxos, "127.0.0.1", lux_port)
     print(f"LuxOS simulado em 127.0.0.1:{lux_port} · AxeOS/pools em http://127.0.0.1:{http_port}")

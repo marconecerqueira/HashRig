@@ -113,3 +113,7 @@ api_key = ""
 # text_model = "gemini-flash-lite-latest"
 # tts_model = "gemini-3.8-flash-tts"
 # stt_model = "gemini-flash-lite-latest"  # modelo que transcreve o áudio do microfone (o lite é bem mais rápido)
+
+# Cartão "Meu node": Mempool do seu próprio node. Sem resposta, o cartão não aparece.
+# [node]
+# url = "http://127.0.0.1:3006"

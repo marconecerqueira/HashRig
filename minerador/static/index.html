@@ -1354,6 +1354,9 @@
   <div class="hidden-note" id="miners-hidden"></div>
   <div id="ledger"></div>
 
+  <h2 id="node-title" hidden>Meu node</h2>
+  <section class="grid" id="node" hidden></section>
+
   <h2>Pools</h2>
   <section class="grid" id="pools"></section>
 
@@ -1866,7 +1869,9 @@ function machineCard(m, t) {          // visor completo: ponto ao vivo/offline p
 
   const ipTxt = m.host ? `<span class="ip">IP da máquina: <b>${esc(m.host)}</b></span>`
     : `<span class="ip">Conexão: <b>${esc(poolLabel)}</b> · worker <b>${esc(worker)}</b></span>`;
-  const bottomBar = `<div class="nq2-ipbar">${ipTxt}${m.local_at ? stampOf(m.local_at) : (P?.last_seen ? stampOf(P.last_seen) : "")}</div>`;
+  const pingTxt = online && L.latency_ms != null ? `<span class="ip">Ping: <b>${nf(L.latency_ms, 0)} ms</b></span>` : "";
+  const poolPingTxt = online && L.pool_ping_ms != null ? `<span class="ip">Ping do pool: <b>${nf(L.pool_ping_ms, 0)} ms</b></span>` : "";
+  const bottomBar = `<div class="nq2-ipbar">${ipTxt}${pingTxt}${poolPingTxt}${m.local_at ? stampOf(m.local_at) : (P?.last_seen ? stampOf(P.last_seen) : "")}</div>`;
 
   const hasLocal = !["pool_only", "rental"].includes(m.type);
   const phase = (performance.now() / 1000).toFixed(2);
@@ -2050,6 +2055,47 @@ function poolCard(p) {
     ${rows ? `<div class="scroll"><table class="workers"><thead><tr><th scope="col">Worker</th><th scope="col" class="num">Hashrate</th><th scope="col" class="num">Melhor dif.</th><th scope="col" class="num">Visto</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
     ${p.at ? stampOf(p.at) : ""}
   </article>`;
+}
+
+function nodeCard(n, miners) {
+  const synced = n.behind == null ? null : n.behind <= 1;
+  const mine = miners.filter(m => m.local?.online && activePool(m) === "Meu node");
+  const ths = mine.reduce((a, m) => a + (m.local.hashrate_ths || 0), 0);
+  const perDay = ths && n.difficulty ? ths * 1e12 * 86400 / (n.difficulty * 2 ** 32) : null;
+  const fee = v => v == null ? "—" : nf(v, v < 1 ? 2 : 1);
+  const mb = v => v == null ? "—" : nf(v / 1e6, 0);
+  const retarget = n.retarget_change_pct == null ? "—"
+    : `${n.retarget_change_pct > 0 ? "+" : ""}${nf(n.retarget_change_pct, 2)} <small>%</small>`;
+  return `<article class="card" aria-label="Meu node Bitcoin, bloco ${n.height}">
+    <div class="card-head"><div><div class="card-title">Nó Bitcoin</div>
+      <div class="card-sub">${[n.core_version && `Bitcoin Core ${esc(n.core_version)}`, n.mempool_version && `Mempool ${esc(n.mempool_version)}`].filter(Boolean).join(" · ")}</div></div>
+      ${pill(synced === false ? "warning" : "online")}</div>
+    <div class="metrics">
+      ${metric("Altura do bloco", nf(n.height, 0))}
+      ${metric("Sincronização", synced == null ? "—" : synced ? "Em dia" : `${nf(n.behind, 0)} <small>blocos atrás</small>`, synced === false ? "warning" : "")}
+      ${metric("Último bloco", `${ago(n.block_time)}<div class="sub">${esc(n.block_pool || "")}${n.block_txs != null ? ` · ${nf(n.block_txs, 0)} transações` : ""}</div>`)}
+      ${metric("Na fila", n.pending_txs == null ? "—" : `${nf(n.pending_txs, 0)} <small>transações</small>`)}
+      ${metric("Memória da fila", `${mb(n.mempool_usage)} <small>/ ${mb(n.mempool_max)} MB</small>`)}
+      ${metric("Taxa rápida · 1 h · mín.", `${fee(n.fee_fast)} · ${fee(n.fee_hour)} · ${fee(n.fee_min)} <small>sat/vB</small>`)}
+      ${metric("Dificuldade", compact(n.difficulty))}
+      ${metric("Próximo ajuste", `${retarget}<div class="sub">${n.retarget_blocks != null ? `faltam ${nf(n.retarget_blocks, 0)} blocos` : ""}${n.retarget_time ? ` · ${new Date(n.retarget_time).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : ""}</div>`)}
+      ${metric("Latência", n.latency_ms != null ? `${nf(n.latency_ms, 0)} <small>ms</small>` : "—")}
+      ${metric("Hashrate da rede", n.network_hashrate ? `${nf(n.network_hashrate / 1e18, 0)} <small>EH/s</small>` : "—")}
+      ${metric("Máquinas neste node", `${mine.length}<div class="sub">${mine.map(m => esc(m.name)).join(", ")}</div>`)}
+      ${metric("Hashrate neste node", ths ? hr(ths) : "—")}
+      ${metric("Bloco solo, em média", soloOdds(perDay))}
+    </div>
+  </article>`;
+}
+
+let lastMiners = [];
+async function refreshNode() {
+  try {
+    const d = await (await fetch("/api/node", { cache: "no-store" })).json();
+    const box = document.getElementById("node"), title = document.getElementById("node-title");
+    box.hidden = title.hidden = !d.node;
+    box.innerHTML = d.node ? nodeCard(d.node, lastMiners) : "";
+  } catch (e) { /* mantém o último cartão */ }
 }
 
 function soloOdds(perDay) {           // "1 bloco a cada ~111 dias"
@@ -2450,6 +2496,9 @@ async function refresh() {
     liveThs = s.totals?.hashrate_ths ?? null;
     if (hist) drawChart();
     document.getElementById("pools").innerHTML = s.pools.map(poolCard).join("");
+    const first = !lastMiners.length;
+    lastMiners = s.miners;
+    if (first) refreshNode();
     renderAlerts(s.alerts);
 
     // IntersectionObserver único reutilizado para pausar animações quando cards saem da viewport
@@ -2462,6 +2511,7 @@ async function refresh() {
   } catch (e) { /* mantém os últimos dados e marca como desatualizado */ }
   updateClock();
 }
+setInterval(refreshNode, 30000);
 function updateClock() {
   const nowTxt = mClockText();
   document.querySelectorAll("time[data-mclock]").forEach(t => { t.textContent = nowTxt; });
