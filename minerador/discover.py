@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import os
 import re
 import socket
 
@@ -24,7 +25,10 @@ MAX_HOSTS = 1024        # uma rede de casa/hosting é /24 (254 endereços); acim
 
 
 def local_network() -> ipaddress.IPv4Network:
-    """A /24 do endereço deste computador (UDP "connect" não envia nada, só escolhe a interface)."""
+    """A /24 do endereço deste computador (ou HASHRIG_LAN_NET se definido em container)."""
+    env_net = os.environ.get("HASHRIG_LAN_NET", "").strip()
+    if env_net:
+        return ipaddress.ip_network(env_net, strict=False)
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         s.connect(("192.0.2.1", 9))
         ip = s.getsockname()[0]
