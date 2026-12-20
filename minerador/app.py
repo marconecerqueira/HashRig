@@ -6,6 +6,7 @@ import asyncio
 import base64
 import binascii
 import ipaddress
+import os
 import time
 import httpx
 from contextlib import asynccontextmanager, suppress
@@ -55,6 +56,8 @@ class EventBody(BaseModel):
 
 # Tailscale entrega endereços na faixa CGNAT 100.64.0.0/10.
 _TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
+# Rede interna do app_proxy no umbrelOS (habilitada apenas com HASHRIG_PROXY_ALLOW=1).
+_UMBREL_PROXY = ipaddress.ip_network("10.21.0.0/16")
 
 
 def acesso_permitido(host: str) -> bool:
@@ -65,6 +68,8 @@ def acesso_permitido(host: str) -> bool:
         ip = ipaddress.ip_address(host)
     except ValueError:
         return False
+    if os.environ.get("HASHRIG_PROXY_ALLOW") == "1" and ip in _UMBREL_PROXY:
+        return True
     return ip.is_loopback or ip in _TAILSCALE
 
 
